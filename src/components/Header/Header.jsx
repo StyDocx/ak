@@ -91,7 +91,7 @@ export default function Header() {
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
           >
             <span className="nav-bar__burger-label">{mobileOpen ? 'Close' : 'Menu'}</span>
-            {mobileOpen ? <X size={18} strokeWidth={1.3} /> : <Menu size={18} strokeWidth={1.3} />}
+            {mobileOpen ? <X size={24} strokeWidth={1.4} /> : <Menu size={26} strokeWidth={1.4} />}
           </button>
         </div>
       </header>

@@ -88,6 +88,7 @@ export default function Statistics() {
           transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
         >
           <span className="eyebrow eyebrow--gold">THE PHILOSOPHY</span>
+          <span className="thin-gold-line manifesto__top-rule" aria-hidden="true" />
           <p className="manifesto__quote display-title display-title--light">
             &ldquo;I Don&rsquo;t Just Teach Business.{' '}
             <span className="gold-italic">I Build Business Owners.&rdquo;</span>

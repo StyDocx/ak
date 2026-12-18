@@ -10,11 +10,11 @@
   overflow: hidden;
 }
 
-/* Seamless full-bleed monochrome portrait layer */
+/* Full-bleed monochrome editorial portrait layer (Desktop) */
 .hero__media {
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: 1;
   pointer-events: none;
   background-color: var(--color-ivory);
 }
@@ -39,37 +39,44 @@
     rgba(247, 244, 237, 0.82) 45%,
     rgba(247, 244, 237, 0.06) 57%,
     rgba(247, 244, 237, 0) 78%,
-    rgba(247, 244, 237, 0.32) 100%
+    rgba(247, 244, 237, 0.3) 100%
   );
 }
 
-/* Signature single diagonal champagne-gold architectural line */
+.hero__bottom-feather {
+  display: none;
+}
+
+/* Signature razor-thin champagne-gold diagonal architectural lines */
 .hero__diagonal {
   position: absolute;
-  top: -12%;
-  right: 13.5%;
-  width: 1.5px;
-  height: 138%;
+  width: 1px;
   background: linear-gradient(
     to bottom,
-    rgba(197, 161, 91, 0.55) 0%,
+    rgba(197, 161, 91, 0.72) 0%,
     #C5A15B 46%,
-    rgba(197, 161, 91, 0.18) 100%
+    rgba(197, 161, 91, 0.22) 100%
   );
-  transform: rotate(28deg);
   transform-origin: top center;
   pointer-events: none;
-  z-index: 1;
+  z-index: 2;
 }
 
-.hero__mobile-stage {
+.hero__diagonal--primary {
+  top: -12%;
+  right: 13.5%;
+  height: 138%;
+  transform: rotate(28deg);
+}
+
+.hero__diagonal--secondary {
   display: none;
 }
 
 /* Editorial Content Stage */
 .hero__body {
   position: relative;
-  z-index: 3;
+  z-index: 4;
   flex: 1;
   display: flex;
   align-items: center;
@@ -101,6 +108,7 @@
 
 .hero__line {
   display: block;
+  white-space: nowrap;
 }
 
 .hero__line--gold {
@@ -125,7 +133,7 @@
   gap: 2rem;
 }
 
-/* Right floating quiet editorial caption */
+/* Right floating quiet editorial caption (desktop) */
 .hero__caption {
   align-self: flex-end;
   margin-left: auto;
@@ -160,10 +168,14 @@
   background-color: var(--color-gold);
 }
 
-/* Bottom Architectural Micro-Bar */
+.hero__mobile-meta {
+  display: none;
+}
+
+/* Desktop Bottom Architectural Micro-Bar */
 .hero__footer {
   position: relative;
-  z-index: 3;
+  z-index: 4;
   border-top: 1px solid var(--rule-dark);
   background-color: rgba(247, 244, 237, 0.72);
   backdrop-filter: blur(6px);
@@ -187,6 +199,7 @@
   color: var(--ink-secondary);
 }
 
+/* Tablet */
 @media (max-width: 1180px) {
   .hero__portrait {
     object-position: 68% 10%;
@@ -196,68 +209,292 @@
     display: none;
   }
 
-  .hero__diagonal {
+  .hero__diagonal--primary {
     right: 6%;
   }
 }
 
+/* ==========================================================================
+   MOBILE EDITORIAL COMPOSITION — Pixel-Matched to Reference Mobile Mockup
+   - Crisp, 100% unwashed portrait positioned on the right (below "Think Bigger.")
+   - Soft feathered mask ONLY along left lapel & bottom edge (never over face)
+   - Diagonal champagne-gold accent strictly behind portrait on far-right edge
+   - Exact 3-line headline + compact CTA + identity bar + mouse scroll cue
+     all fitting harmoniously inside a single phone viewport
+   ========================================================================== */
 @media (max-width: 900px) {
   .hero {
-    min-height: auto;
+    min-height: 100svh;
+    min-height: 680px;
+    padding-top: 72px;
+    justify-content: space-between;
   }
 
-  .hero__media,
-  .hero__diagonal {
-    display: none;
+  /* Portrait blends seamlessly into #F7F4ED via multiply directly on .hero__media
+     (no isolated stacking context, zero white rectangle edge!) */
+  .hero__media {
+    top: 138px;
+    bottom: auto;
+    left: auto;
+    right: -12%;
+    width: 74%;
+    height: 415px;
+    background-color: transparent;
+    mix-blend-mode: multiply;
+    z-index: 2;
+    /* Soft feather on top, outer left shoulder, and bottom chest — ZERO wash on face */
+    -webkit-mask-image:
+      linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.78) 16%, #000 32%, #000 100%),
+      linear-gradient(to top, transparent 0%, rgba(0, 0, 0, 0.78) 18%, #000 36%, #000 100%),
+      linear-gradient(to bottom, transparent 0%, #000 14%, #000 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.78) 16%, #000 32%, #000 100%),
+      linear-gradient(to top, transparent 0%, rgba(0, 0, 0, 0.78) 18%, #000 36%, #000 100%),
+      linear-gradient(to bottom, transparent 0%, #000 14%, #000 100%);
+    mask-composite: intersect;
   }
 
-  .hero__mobile-stage {
-    display: block;
-    position: relative;
-    width: 100%;
-    height: clamp(330px, 56vw, 450px);
-    overflow: hidden;
-    background-color: var(--color-ivory);
-  }
-
-  .hero__mobile-img {
+  .hero__portrait {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 64% 12%;
-    mix-blend-mode: multiply;
+    object-position: 64% 6%;
+    mix-blend-mode: normal;
+    filter: contrast(1.08) brightness(1.03);
   }
 
-  .hero__mobile-fade {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      to top,
-      #F7F4ED 0%,
-      rgba(247, 244, 237, 0.15) 36%,
-      transparent 100%
-    );
+  /* Disable desktop full-width left veil on mobile so portrait face stays 100% sharp */
+  .hero__veil,
+  .hero__bottom-feather {
+    display: none;
+  }
+
+  /* Diagonal champagne-gold hairlines sit BEHIND the portrait along the right edge */
+  .hero__diagonal {
+    z-index: 1;
+  }
+
+  .hero__diagonal--primary {
+    display: block;
+    top: 6%;
+    right: -10%;
+    height: 44%;
+    transform: rotate(31deg);
+    opacity: 0.75;
+  }
+
+  .hero__diagonal--secondary {
+    display: block;
+    top: 44%;
+    right: -12%;
+    height: 36%;
+    transform: rotate(31deg);
+    opacity: 0.65;
   }
 
   .hero__body {
-    padding-block: 1.5rem 3.5rem;
+    flex: 0 0 auto;
+    align-items: flex-start;
+    padding-top: 1.35rem;
+    padding-bottom: 0;
   }
 
-  .hero__footer-inner {
+  .hero__copy {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .hero__eyebrow {
+    font-size: 0.58rem;
+    letter-spacing: 0.25em;
+    margin-bottom: 1.05rem;
+  }
+
+  /* Crisp 3-line display headline: Think Bigger. / Build Beyond / Limits. */
+  .hero__title {
+    font-size: clamp(2.3rem, 9.6vw, 3.25rem);
+    line-height: 0.96;
+    letter-spacing: -0.02em;
+  }
+
+  .hero__support {
+    margin-top: 1.05rem;
+    max-width: 21ch;
+    font-size: clamp(0.8rem, 3.3vw, 0.9rem);
+    line-height: 1.56;
+    color: var(--ink-secondary);
+  }
+
+  .hero__actions {
+    margin-top: 1.35rem;
     flex-direction: column;
     align-items: flex-start;
+    gap: 0.95rem;
+  }
+
+  .hero__btn-primary {
+    padding: 0.82rem 1.2rem;
+    border-radius: 4px;
+    font-size: 0.6rem;
+    letter-spacing: 0.16em;
+    gap: 0.7rem;
+  }
+
+  .hero__btn-story {
+    font-size: 0.62rem;
+    letter-spacing: 0.18em;
+    padding-bottom: 0.3rem;
+  }
+
+  .hero__btn-story::after {
+    background-color: var(--color-gold);
+  }
+
+  .hero__footer {
+    display: none;
+  }
+
+  .hero__mobile-meta {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 4;
+    margin-top: auto;
+    padding-top: 2.25rem;
+    padding-bottom: 0;
+  }
+
+  .hero__mobile-identity {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1.15fr);
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .hero__mobile-id-left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .hero__mobile-name {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.2rem;
+    font-weight: 500;
+    line-height: 1.12;
+    color: var(--ink-primary);
+  }
+
+  .hero__mobile-role {
+    margin-top: 0.18rem;
+    font-size: 0.5rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+    color: var(--ink-muted);
+  }
+
+  .hero__mobile-gold-dash {
+    margin-top: 0.45rem;
+    width: 28px;
+    height: 1px;
+    background-color: var(--color-gold);
+  }
+
+  .hero__mobile-vrule {
+    width: 1px;
+    height: 34px;
+    background-color: var(--rule-gold);
+  }
+
+  .hero__mobile-id-right {
+    display: flex;
+    flex-direction: column;
+    gap: 0.16rem;
+    font-size: 0.52rem;
+    font-weight: 500;
+    letter-spacing: 0.13em;
+    line-height: 1.48;
+    color: var(--ink-muted);
+  }
+
+  .hero__mobile-scroll {
+    margin-top: 1.65rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.48rem;
+    color: var(--ink-muted);
+  }
+
+  .hero__mouse-icon {
+    width: 17px;
+    height: 27px;
+    border: 1.2px solid var(--ink-secondary);
+    border-radius: 999px;
+    display: flex;
+    justify-content: center;
+    padding-top: 5px;
+  }
+
+  .hero__mouse-dot {
+    width: 2px;
+    height: 4px;
+    background-color: var(--ink-primary);
+    border-radius: 999px;
+    animation: mobileMouseDot 2.1s var(--ease-luxury) infinite;
+  }
+
+  @keyframes mobileMouseDot {
+    0% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    70% {
+      transform: translateY(7px);
+      opacity: 0.15;
+    }
+    100% {
+      transform: translateY(0);
+      opacity: 0;
+    }
+  }
+
+  .hero__mobile-scroll-label {
+    font-size: 0.54rem;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    color: var(--ink-muted);
+  }
+
+  .hero__mobile-scroll-stem {
+    display: block;
+    width: 1px;
+    height: 22px;
+    background-color: var(--color-gold);
   }
 }
 
-@media (max-width: 540px) {
-  .hero__actions {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1.35rem;
+/* Narrow phones (360px - 430px) fine-tuning */
+@media (max-width: 440px) {
+  .hero__media {
+    top: 136px;
+    right: -13%;
+    width: 76%;
+    height: 400px;
   }
 
-  .hero__actions .action-solid {
-    width: 100%;
-    justify-content: space-between;
+  .hero__portrait {
+    object-position: 64% 6%;
+  }
+
+  .hero__title {
+    font-size: clamp(2.45rem, 10.4vw, 2.95rem);
+  }
+
+  .hero__support {
+    max-width: 20ch;
   }
 }

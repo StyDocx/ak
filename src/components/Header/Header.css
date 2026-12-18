@@ -202,10 +202,29 @@
 
 @media (max-width: 640px) {
   .nav-bar {
-    height: 70px;
+    height: 76px;
+  }
+
+  .nav-bar::after {
+    content: '';
+    position: absolute;
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: 0;
+    height: 1px;
+    background-color: var(--rule-gold-faint);
+    pointer-events: none;
   }
 
   .nav-bar--scrolled {
-    height: 62px;
+    height: 64px;
+  }
+
+  .nav-bar--scrolled::after {
+    opacity: 0;
+  }
+
+  .nav-bar__burger-label {
+    display: none;
   }
 }

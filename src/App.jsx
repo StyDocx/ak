@@ -30,19 +30,21 @@ export default function App() {
     if (reduced || !rootRef.current) return;
 
     const ctx = gsap.context(() => {
-      // Restrained cinematic parallax on full-bleed editorial photography
-      gsap.utils.toArray('[data-parallax="hero"]').forEach((img) => {
-        gsap.to(img, {
-          yPercent: 7,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: img.closest('section'),
-            start: 'top top',
-            end: 'bottom top',
-            scrub: 1.1,
-          },
+      // Restrained cinematic parallax on desktop editorial photography
+      if (window.innerWidth > 900) {
+        gsap.utils.toArray('[data-parallax="hero"]').forEach((img) => {
+          gsap.to(img, {
+            yPercent: 7,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: img.closest('section'),
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 1.1,
+            },
+          });
         });
-      });
+      }
 
       gsap.utils.toArray('[data-parallax="subtle"]').forEach((img) => {
         gsap.fromTo(
