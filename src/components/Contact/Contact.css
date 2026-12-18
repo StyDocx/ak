@@ -1,0 +1,227 @@
+.contact-spread {
+  background-color: var(--color-ivory);
+  padding-block: var(--space-section);
+}
+
+.contact-spread__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  gap: clamp(3rem, 6.5vw, 7rem);
+  align-items: start;
+}
+
+.contact-spread__heading {
+  margin-top: 1.25rem;
+  font-size: var(--type-section);
+  max-width: 12ch;
+  line-height: 1;
+}
+
+.contact-spread__desc {
+  margin-top: 1.85rem;
+  font-size: var(--type-lead);
+  font-weight: 300;
+  line-height: 1.7;
+  color: var(--ink-secondary);
+  max-width: 36ch;
+}
+
+.contact-spread__meta {
+  margin-top: 3rem;
+  border-top: 1px solid var(--rule-dark);
+}
+
+.contact-spread__meta-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-block: 1.15rem;
+  border-bottom: 1px solid var(--rule-dark);
+}
+
+.contact-spread__meta-label {
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--color-gold);
+}
+
+.contact-spread__meta-val {
+  font-size: 0.94rem;
+  color: var(--ink-primary);
+  transition: color var(--t-fast);
+}
+
+a.contact-spread__meta-val:hover {
+  color: var(--color-gold);
+}
+
+.contact-spread__socials {
+  margin-top: 1.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.contact-spread__social {
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--rule-gold);
+  transition: color var(--t-fast);
+}
+
+.contact-spread__social:hover {
+  color: var(--color-gold);
+}
+
+.contact-spread__philosophy {
+  margin-top: 2.5rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.2rem;
+  color: var(--ink-muted);
+}
+
+/* Unboxed Architectural Underline Form */
+.contact-spread__form {
+  display: flex;
+  flex-direction: column;
+  gap: 2.25rem;
+  padding-top: 0.5rem;
+}
+
+.contact-spread__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.25rem;
+}
+
+.line-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.line-field__label {
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.line-field__input {
+  width: 100%;
+  padding: 0.85rem 0;
+  background-color: transparent;
+  border: none;
+  border-bottom: 1px solid var(--rule-dark-strong);
+  border-radius: 0;
+  font-size: 0.98rem;
+  color: var(--ink-primary);
+  transition: border-color var(--t-fast) var(--ease-calm);
+}
+
+.line-field__input::placeholder {
+  color: var(--ink-faint);
+}
+
+.line-field__input:focus {
+  outline: none;
+  border-bottom-color: var(--color-gold);
+}
+
+.line-field__input--err {
+  border-bottom-color: var(--color-obsidian);
+}
+
+.line-field__select {
+  cursor: pointer;
+}
+
+.line-field__textarea {
+  resize: vertical;
+  min-height: 112px;
+}
+
+.line-field__error {
+  font-size: 0.76rem;
+  color: var(--ink-primary);
+  padding-left: 0.6rem;
+  border-left: 1.5px solid var(--color-gold);
+}
+
+/* Honest Delivery Notice */
+.contact-spread__notice {
+  padding: 1.35rem 1.5rem;
+  background-color: var(--color-obsidian);
+  color: var(--color-ivory);
+}
+
+.contact-spread__notice-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: var(--ink-light-secondary);
+}
+
+.contact-spread__notice-row svg {
+  color: var(--color-gold);
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+}
+
+.contact-spread__notice-actions {
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--rule-light);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+.contact-spread__copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-gold);
+  transition: color var(--t-fast);
+}
+
+.contact-spread__copy:hover {
+  color: var(--color-white);
+}
+
+.contact-spread__submit-row {
+  padding-top: 0.5rem;
+}
+
+@media (max-width: 960px) {
+  .contact-spread__grid {
+    grid-template-columns: 1fr;
+    gap: 3.5rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .contact-spread__row {
+    grid-template-columns: 1fr;
+    gap: 1.85rem;
+  }
+
+  .contact-spread__submit-row .action-solid {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

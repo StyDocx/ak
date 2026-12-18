@@ -1,0 +1,152 @@
+.club {
+  position: relative;
+  background-color: var(--color-obsidian);
+  color: var(--color-ivory);
+  padding-block: var(--space-section);
+  overflow: hidden;
+}
+
+.club__backdrop {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 58%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.club__backdrop-img {
+  width: 100%;
+  height: 112%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0.56;
+  will-change: transform;
+}
+
+.club__backdrop-fade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    #111111 0%,
+    rgba(17, 17, 17, 0.72) 45%,
+    rgba(17, 17, 17, 0.34) 100%
+  );
+}
+
+.club__inner {
+  position: relative;
+  z-index: 2;
+}
+
+.club__top {
+  max-width: 52rem;
+}
+
+.club__heading {
+  margin-top: 1.5rem;
+  font-size: var(--type-monumental);
+  line-height: 0.96;
+}
+
+.club__intro {
+  margin-top: 2rem;
+  max-width: 46ch;
+  font-size: var(--type-lead);
+  font-weight: 300;
+  line-height: 1.7;
+  color: var(--ink-light-secondary);
+}
+
+/* Open Editorial Typographic Pillars — zero boxes */
+.club__pillars {
+  margin-top: clamp(3.5rem, 6.5vw, 6rem);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2.25rem clamp(1.25rem, 2.5vw, 2.75rem);
+}
+
+.club__pillar {
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--rule-gold-faint);
+  transition: border-color var(--t-base) var(--ease-luxury);
+}
+
+.club__pillar:hover {
+  border-top-color: var(--color-gold);
+}
+
+.club__pillar-index {
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  color: var(--color-gold);
+}
+
+.club__pillar-name {
+  margin-top: 0.85rem;
+  font-family: var(--font-serif);
+  font-size: 1.45rem;
+  font-weight: 400;
+  line-height: 1.18;
+  color: var(--color-ivory);
+}
+
+.club__pillar-note {
+  margin-top: 0.6rem;
+  font-size: 0.84rem;
+  line-height: 1.65;
+  color: var(--ink-light-muted);
+}
+
+.club__foot {
+  margin-top: clamp(4rem, 7vw, 6.5rem);
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--rule-light);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.club__vision {
+  margin-top: 0.65rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.5rem, 2.5vw, 2.15rem);
+  color: var(--color-gold);
+  line-height: 1.2;
+}
+
+@media (max-width: 1120px) {
+  .club__pillars {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .club__backdrop {
+    width: 100%;
+    opacity: 0.45;
+  }
+
+  .club__pillars {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .club__pillars {
+    grid-template-columns: 1fr;
+  }
+
+  .club__foot .action-solid {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

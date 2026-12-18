@@ -1,0 +1,227 @@
+.programs {
+  background-color: var(--color-white);
+  padding-block: var(--space-section);
+}
+
+.programs__header {
+  max-width: 48rem;
+  margin-bottom: clamp(3.5rem, 6vw, 5.5rem);
+}
+
+.programs__heading {
+  margin-top: 1.25rem;
+  font-size: var(--type-section);
+}
+
+.programs__subtitle {
+  margin-top: 1.15rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.3rem, 2vw, 1.7rem);
+  color: var(--ink-muted);
+}
+
+/* Asymmetric Image-Led Editorial Showcase */
+.programs__showcase {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.78fr) minmax(0, 1.12fr);
+  gap: clamp(3rem, 6vw, 6.5rem);
+  align-items: start;
+}
+
+.programs__stage {
+  position: sticky;
+  top: calc(var(--header-h-compact) + 2.25rem);
+}
+
+.programs__frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background-color: var(--color-obsidian);
+}
+
+.programs__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  filter: grayscale(85%) contrast(1.06);
+}
+
+.programs__frame-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(17, 17, 17, 0.85) 0%,
+    rgba(17, 17, 17, 0.14) 48%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.programs__watermark {
+  position: absolute;
+  left: 1.75rem;
+  bottom: 2.85rem;
+  font-family: var(--font-serif);
+  font-size: clamp(4.5rem, 7vw, 6.5rem);
+  font-weight: 300;
+  line-height: 0.85;
+  color: var(--color-gold);
+  z-index: 2;
+}
+
+.programs__frame-caption {
+  position: absolute;
+  left: 1.75rem;
+  right: 1.75rem;
+  bottom: 1.35rem;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--color-ivory);
+  z-index: 2;
+}
+
+/* Open Editorial Chapters */
+.programs__chapters {
+  border-top: 1px solid var(--rule-dark);
+}
+
+.program-chapter {
+  border-bottom: 1px solid var(--rule-dark);
+  padding-block: clamp(1.85rem, 3vw, 2.75rem);
+  transition: border-color var(--t-base) var(--ease-luxury);
+}
+
+.program-chapter--active {
+  border-bottom-color: var(--color-gold);
+}
+
+.program-chapter__head {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 28px;
+  align-items: baseline;
+  gap: 1rem;
+  text-align: left;
+}
+
+.program-chapter__num {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: var(--color-gold);
+}
+
+.program-chapter__title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.75rem, 2.95vw, 2.65rem);
+  font-weight: 400;
+  line-height: 1.08;
+  color: var(--ink-primary);
+  transition: color var(--t-fast);
+}
+
+.program-chapter--active .program-chapter__title,
+.program-chapter__head:hover .program-chapter__title {
+  color: var(--color-gold);
+}
+
+.program-chapter__toggle {
+  display: inline-flex;
+  justify-content: flex-end;
+  color: var(--ink-muted);
+}
+
+.program-chapter--active .program-chapter__toggle {
+  color: var(--color-gold);
+}
+
+.program-chapter__summary {
+  margin-top: 0.9rem;
+  padding-left: calc(52px + 1rem);
+  max-width: 52ch;
+  font-size: 0.94rem;
+  line-height: 1.72;
+  color: var(--ink-secondary);
+}
+
+.program-chapter__detail {
+  overflow: hidden;
+  padding-left: calc(52px + 1rem);
+}
+
+.program-chapter__overview {
+  margin-top: 1.45rem;
+  padding-top: 1.35rem;
+  border-top: 1px solid var(--rule-dark);
+  max-width: 54ch;
+  font-size: 0.94rem;
+  line-height: 1.82;
+  color: var(--ink-secondary);
+}
+
+.program-chapter__pillars {
+  margin-top: 1.5rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 2rem;
+  max-width: 56ch;
+}
+
+.program-chapter__pillar {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--ink-primary);
+}
+
+.program-chapter__dash {
+  color: var(--color-gold);
+  flex-shrink: 0;
+}
+
+.program-chapter__cta {
+  margin-top: 2rem;
+}
+
+@media (max-width: 980px) {
+  .programs__showcase {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+
+  .programs__stage {
+    position: relative;
+    top: auto;
+  }
+
+  .programs__frame {
+    aspect-ratio: 16 / 10;
+  }
+}
+
+@media (max-width: 640px) {
+  .program-chapter__head {
+    grid-template-columns: 36px minmax(0, 1fr) 24px;
+    gap: 0.75rem;
+  }
+
+  .program-chapter__summary,
+  .program-chapter__detail {
+    padding-left: 0;
+  }
+
+  .program-chapter__pillars {
+    grid-template-columns: 1fr;
+  }
+}

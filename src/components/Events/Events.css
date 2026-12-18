@@ -1,0 +1,116 @@
+.event-stage {
+  position: relative;
+  min-height: clamp(620px, 84vh, 860px);
+  display: flex;
+  align-items: center;
+  background-color: var(--color-obsidian);
+  color: var(--color-ivory);
+  padding-block: var(--space-section);
+  overflow: hidden;
+}
+
+.event-stage__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.event-stage__img {
+  width: 100%;
+  height: 114%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0.56;
+  will-change: transform;
+}
+
+.event-stage__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(17, 17, 17, 0.72) 0%,
+    rgba(17, 17, 17, 0.45) 45%,
+    rgba(17, 17, 17, 0.88) 100%
+  );
+}
+
+.event-stage__content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(3rem, 6vw, 5.5rem);
+}
+
+.event-stage__top {
+  max-width: 50rem;
+}
+
+.event-stage__heading {
+  margin-top: 1.4rem;
+  font-size: var(--type-monumental);
+  line-height: 0.96;
+}
+
+.event-stage__announcement {
+  padding-top: 2.75rem;
+  border-top: 1px solid var(--rule-gold);
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: end;
+}
+
+.event-stage__lockup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.65rem 1.25rem;
+  font-family: var(--font-serif);
+  font-size: clamp(2.5rem, 5vw, 4.6rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.event-stage__city {
+  color: var(--color-ivory);
+}
+
+.event-stage__dash {
+  color: var(--color-gold);
+  font-weight: 300;
+}
+
+.event-stage__date {
+  color: var(--color-gold);
+  font-style: italic;
+}
+
+.event-stage__details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2rem;
+}
+
+.event-stage__desc {
+  font-size: 0.96rem;
+  line-height: 1.8;
+  color: var(--ink-light-secondary);
+  max-width: 46ch;
+}
+
+@media (max-width: 920px) {
+  .event-stage {
+    min-height: auto;
+  }
+
+  .event-stage__announcement {
+    grid-template-columns: 1fr;
+    gap: 2.25rem;
+  }
+}

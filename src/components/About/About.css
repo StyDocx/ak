@@ -1,0 +1,211 @@
+.founder {
+  background-color: var(--color-white);
+  overflow: hidden;
+}
+
+.founder__spread {
+  max-width: 1620px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(320px, 0.94fr) minmax(0, 1.06fr);
+  align-items: stretch;
+}
+
+/* Left Photographic Spread with Diagonal Edge & Overlapping Portrait */
+.founder__visuals {
+  position: relative;
+  min-height: clamp(560px, 72vh, 820px);
+  background-color: var(--color-obsidian);
+  display: flex;
+  align-items: flex-end;
+}
+
+.founder__backdrop-photo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.founder__chess {
+  width: 100%;
+  height: 112%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0.86;
+  will-change: transform;
+}
+
+/* Diagonal pure-white transition slice + thin champagne-gold seam */
+.founder__diagonal-cut {
+  position: absolute;
+  top: 0;
+  right: -1px;
+  bottom: 0;
+  width: 92px;
+  background-color: var(--color-white);
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  z-index: 2;
+}
+
+.founder__diagonal-cut::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom right,
+    transparent calc(50% - 1.5px),
+    var(--color-gold) calc(50% - 0.5px),
+    var(--color-gold) calc(50% + 0.5px),
+    transparent calc(50% + 1.5px)
+  );
+}
+
+/* Overlapping Editorial Portrait of Ajith Kumar — zero heavy card box */
+.founder__inset-portrait {
+  position: relative;
+  z-index: 4;
+  margin-left: clamp(1.5rem, 4vw, 4.5rem);
+  margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
+  width: clamp(210px, 20vw, 290px);
+}
+
+.founder__portrait-img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: top center;
+  filter: grayscale(100%) contrast(1.06);
+  border-left: 2px solid var(--color-gold);
+}
+
+.founder__portrait-caption {
+  margin-top: 0.75rem;
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--color-ivory);
+}
+
+/* Right Spacious Editorial Monograph */
+.founder__editorial {
+  padding: clamp(4.5rem, 8vw, 7.5rem) clamp(1.5rem, 6vw, 6.5rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  background-color: var(--color-white);
+}
+
+.founder__heading {
+  margin-top: 1.35rem;
+  font-size: var(--type-section);
+  max-width: 13ch;
+  line-height: 1.02;
+}
+
+.founder__credentials {
+  margin-top: 2rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-primary);
+}
+
+.founder__roles {
+  margin-top: 0.35rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  color: var(--color-gold);
+}
+
+.founder__lead {
+  margin-top: 2rem;
+  max-width: 48ch;
+  font-family: var(--font-serif);
+  font-size: clamp(1.38rem, 1.85vw, 1.72rem);
+  line-height: 1.42;
+  color: var(--ink-primary);
+}
+
+.founder__body {
+  margin-top: 1.35rem;
+  max-width: 52ch;
+  font-size: var(--type-body);
+  line-height: 1.85;
+  color: var(--ink-secondary);
+}
+
+.founder__more {
+  overflow: hidden;
+}
+
+.founder__body--extra {
+  margin-top: 1.15rem;
+}
+
+.founder__toggle {
+  margin-top: 2.15rem;
+}
+
+/* Editorial Pull-Quote */
+.founder__quote {
+  margin-top: 3.5rem;
+  padding-left: 1.65rem;
+  border-left: 1px solid var(--color-gold);
+  max-width: 36ch;
+}
+
+.founder__quote-text {
+  font-family: var(--font-serif);
+  font-size: clamp(1.55rem, 2.25vw, 2.05rem);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--ink-primary);
+}
+
+.founder__quote-author {
+  margin-top: 0.85rem;
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+@media (max-width: 1024px) {
+  .founder__spread {
+    grid-template-columns: 1fr;
+  }
+
+  .founder__visuals {
+    min-height: 440px;
+  }
+
+  .founder__diagonal-cut {
+    display: none;
+  }
+
+  .founder__inset-portrait {
+    width: 195px;
+    margin-bottom: 2rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .founder__visuals {
+    min-height: 360px;
+  }
+
+  .founder__inset-portrait {
+    width: 160px;
+    margin-left: 1.35rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .founder__editorial {
+    padding: 3.75rem 1.35rem;
+  }
+}
