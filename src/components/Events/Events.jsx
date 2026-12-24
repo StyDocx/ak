@@ -17,6 +17,13 @@ export default function Events({ onSelectInterest }) {
   const { events } = siteContent;
   const isUpcoming = isEventInFuture(events.isoDate);
 
+  const metaItems = [
+    { id: 'date', label: 'Date', value: events.dateDisplay },
+    { id: 'time', label: 'Time', value: events.timeDisplay },
+    { id: 'language', label: 'Language', value: events.language },
+    { id: 'venue', label: 'Venue', value: events.venue },
+  ];
+
   const handleEnquire = () => {
     onSelectInterest?.(events.interestKey);
     const el = document.getElementById('contact');
@@ -44,7 +51,7 @@ export default function Events({ onSelectInterest }) {
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.9, ease: easeLuxury }}
+          transition={{ duration: 0.85, ease: easeLuxury }}
         >
           <span className="eyebrow eyebrow--gold">
             {isUpcoming ? 'UPCOMING LIVE EVENT' : events.eyebrow}
@@ -57,30 +64,52 @@ export default function Events({ onSelectInterest }) {
         </motion.div>
 
         <motion.div
-          className="event-stage__announcement"
+          className="event-stage__showcase"
           initial={{ opacity: 0, y: 28 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.95, delay: 0.12, ease: easeLuxury }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.9, delay: 0.1, ease: easeLuxury }}
         >
-          <div className="event-stage__lockup">
-            <span className="event-stage__city">{events.city}</span>
-            <span className="event-stage__dash" aria-hidden="true">
-              —
-            </span>
-            <span className="event-stage__date">{events.dateDisplay}</span>
+          {/* Limited Edition Crest Artwork */}
+          <div className="event-stage__emblem-wrap">
+            <div className="event-stage__emblem-frame">
+              <img
+                src={events.badgeImageSrc}
+                alt={events.badgeImageAlt}
+                className="event-stage__emblem-img"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
           </div>
 
+          {/* Open Architectural Schedule & Enquiry */}
           <div className="event-stage__details">
-            <p className="event-stage__desc">{events.description}</p>
+            <div className="event-stage__event-head">
+              <div className="event-stage__edition-row">
+                <span className="thin-gold-line" aria-hidden="true" />
+                <span className="eyebrow eyebrow--gold">{events.edition}</span>
+              </div>
+              <h3 className="event-stage__title">{events.title}</h3>
+              <p className="event-stage__desc">{events.description}</p>
+            </div>
+
+            <dl className="event-stage__meta-grid" aria-label="Chennai live event schedule">
+              {metaItems.map(({ id, label, value }) => (
+                <div key={id} className="event-stage__meta-item">
+                  <dt className="event-stage__meta-label">{label}</dt>
+                  <dd className="event-stage__meta-value">{value}</dd>
+                </div>
+              ))}
+            </dl>
 
             <button
               type="button"
-              className="action-link action-link--light event-stage__cta"
+              className="action-solid action-solid--ivory event-stage__cta"
               onClick={handleEnquire}
             >
               <span>{events.ctaLabel}</span>
-              <ArrowRight size={14} strokeWidth={1.4} className="arrow-icon" />
+              <ArrowRight size={14} strokeWidth={1.6} className="arrow-icon" />
             </button>
           </div>
         </motion.div>

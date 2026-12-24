@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AK — THE GAMECHANGER | Strict Luxury Editorial Design System
+   AK — THE GAMECHANGER | Strict Luxury Modern Sans Design System
    ONLY Four Core Colours:
    - Obsidian Black: #111111
    - Warm Ivory:     #F7F4ED
@@ -17,46 +17,54 @@
   /* Opacity-Derived Editorial Inks (strictly from #111111, #F7F4ED, #FFFFFF, #C5A15B) */
   --ink-primary: #111111;
   --ink-secondary: rgba(17, 17, 17, 0.72);
-  --ink-muted: rgba(17, 17, 17, 0.5);
-  --ink-faint: rgba(17, 17, 17, 0.3);
+  --ink-muted: rgba(17, 17, 17, 0.52);
+  --ink-faint: rgba(17, 17, 17, 0.32);
 
   --ink-light: #F7F4ED;
   --ink-light-pure: #FFFFFF;
-  --ink-light-secondary: rgba(247, 244, 237, 0.74);
-  --ink-light-muted: rgba(247, 244, 237, 0.48);
+  --ink-light-secondary: rgba(247, 244, 237, 0.76);
+  --ink-light-muted: rgba(247, 244, 237, 0.5);
+
+  /* Gold Surface Tints (opacity-derived from #C5A15B) */
+  --gold-tint: rgba(197, 161, 91, 0.16);
+  --gold-tint-soft: rgba(197, 161, 91, 0.08);
 
   /* Whisper-Thin Architectural Rules */
-  --rule-dark: rgba(17, 17, 17, 0.12);
-  --rule-dark-strong: rgba(17, 17, 17, 0.28);
+  --rule-dark: rgba(17, 17, 17, 0.1);
+  --rule-dark-strong: rgba(17, 17, 17, 0.24);
   --rule-light: rgba(247, 244, 237, 0.14);
   --rule-gold: rgba(197, 161, 91, 0.45);
   --rule-gold-faint: rgba(197, 161, 91, 0.24);
 
-  /* Typography */
-  --font-serif: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
-  --font-playfair: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
-  --font-sans: 'Manrope', 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  /* Soft Architectural Elevation */
+  --shadow-card: 0 12px 34px rgba(17, 17, 17, 0.06);
+  --shadow-card-hover: 0 18px 44px rgba(17, 17, 17, 0.1);
+  --shadow-gold: 0 14px 32px rgba(197, 161, 91, 0.28);
 
-  /* Expressive Oversized Editorial Scale */
-  --type-micro: 0.68rem;
-  --type-sm: 0.84rem;
+  /* Modern Geometric Sans-Serif Typography (Zero Serif) */
+  --font-display: 'Plus Jakarta Sans', 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Manrope', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Crisp Executive Sans Scale */
+  --type-micro: 0.7rem;
+  --type-sm: 0.86rem;
   --type-body: 0.98rem;
-  --type-lead: clamp(1.12rem, 1.35vw, 1.28rem);
-  --type-subhead: clamp(1.65rem, 2.5vw, 2.35rem);
-  --type-section: clamp(2.6rem, 5.1vw, 4.75rem);
-  --type-monumental: clamp(3.35rem, 7.2vw, 7rem);
+  --type-lead: clamp(1.06rem, 1.3vw, 1.22rem);
+  --type-subhead: clamp(1.5rem, 2.3vw, 2.15rem);
+  --type-section: clamp(2.15rem, 4vw, 3.65rem);
+  --type-monumental: clamp(2.55rem, 4.9vw, 4.45rem);
 
   /* Layout Rhythm */
-  --max-width: 1420px;
-  --gutter: clamp(1.35rem, 4.8vw, 4.5rem);
-  --space-section: clamp(5.5rem, 11vw, 10.5rem);
-  --header-h: 84px;
+  --max-width: 1480px;
+  --gutter: clamp(1.25rem, 3vw, 3rem);
+  --space-section: clamp(5rem, 9.5vw, 9rem);
+  --header-h: 80px;
   --header-h-compact: 68px;
 
-  /* Expensive Restrained Motion */
+  /* Restrained Luxury Motion */
   --ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-calm: cubic-bezier(0.33, 1, 0.68, 1);
-  --t-fast: 240ms;
-  --t-base: 480ms;
-  --t-slow: 880ms;
+  --t-fast: 220ms;
+  --t-base: 420ms;
+  --t-slow: 820ms;
 }

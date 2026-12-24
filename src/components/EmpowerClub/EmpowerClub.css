@@ -89,10 +89,11 @@
 
 .club__pillar-name {
   margin-top: 0.85rem;
-  font-family: var(--font-serif);
-  font-size: 1.45rem;
-  font-weight: 400;
-  line-height: 1.18;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
   color: var(--color-ivory);
 }
 
@@ -116,11 +117,12 @@
 
 .club__vision {
   margin-top: 0.65rem;
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: clamp(1.5rem, 2.5vw, 2.15rem);
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2.1vw, 1.8rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
   color: var(--color-gold);
-  line-height: 1.2;
+  line-height: 1.25;
 }
 
 @media (max-width: 1120px) {

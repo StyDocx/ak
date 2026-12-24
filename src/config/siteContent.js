@@ -29,11 +29,28 @@ export const siteContent = {
 
   hero: {
     eyebrow: 'AK — THE GAMECHANGER',
-    headlineLine1: 'Think Bigger.',
-    headlineLine2: 'Build Beyond',
-    headlineAccent: 'Limits.',
+    trustBanner: 'Trusted By 1,000+ Highly Successful Business Owners & Entrepreneurs',
+    liveBadgePrefix: '1-Day',
+    liveBadgeTag: 'LIVE',
+    liveBadgeSuffix: 'The New Premium Sales Secret — Limited Edition',
+    headlineLine1Accent: 'Think Bigger. Close Premium Deals',
+    headlineLine1Rest: 'Without',
+    headlineLine2Prefix: 'Discounting, Chasing, or Chaos –',
+    headlineLine2Underline: 'in Just 1 Day',
     supportingText:
-      'Helping entrepreneurs think bigger, lead better and build businesses that last.',
+      'Helping entrepreneurs think bigger, lead better, and build profitable businesses that last!',
+    speakerName: 'Ajith Kumar',
+    speakerRole: 'Global Tamil Business Coach',
+    speakerProofLine1Prefix: 'Trusted by',
+    speakerProofLine1Bold: '1,000+ owners',
+    speakerProofLine2Bold: '60+ franchise outlets',
+    speakerProofLine2Suffix: 'built',
+    ctaBadge: 'ATTEND LIVE',
+    ctaTitle: 'Join The New Premium Sales Secret!',
+    ctaSubtitle: 'Limited Edition Live Immersion at Hotel Green Park, Chennai',
+    ctaFootnotePrefix: 'Includes full access to',
+    ctaFootnoteTag1: '1-Day LIVE Event',
+    ctaFootnoteTag2: 'Limited Edition Session',
     primaryCta: {
       label: 'Discover My Work',
       href: '#what-we-do',
@@ -42,10 +59,14 @@ export const siteContent = {
       label: 'My Story',
       href: '#about',
     },
+    transitionPrefix: 'Top Tamil Entrepreneurs Are Using ',
+    transitionAccent: "Ajith Kumar's Sales Systems to Scale",
+    transitionSuffix: ' Businesses Fast',
     positioning:
       'Global Tamil Business Coach · Business Expansion Expert · Founder of Orange Surgicals',
-    portraitSrc: '/images/ajith-kumar-hero.jpg',
+    portraitSrc: '/images/ajith-kumar-portrait.jpg',
     portraitAlt: 'Ajith Kumar — Founder of AK The Gamechanger and Orange Surgicals',
+    eventInterestKey: 'Live Event Enquiry — Chennai (26 Jan 2027)',
   },
 
   impact: [
@@ -249,20 +270,27 @@ export const siteContent = {
   },
 
   events: {
-    eyebrow: 'LIVE IMMERSION',
+    eyebrow: 'LIVE IMMERSION · LIMITED EDITION',
+    title: 'The New Premium Sales Secret',
+    edition: 'Limited Edition',
     headlinePrefix: 'Where business minds ',
     headlineAccent: 'meet.',
     city: 'Chennai',
-    dateDisplay: 'January 26',
+    dateDisplay: '26 Jan 2027',
+    timeDisplay: '9:30 AM – 6:30 PM',
+    language: 'Tamil',
+    venue: 'Hotel Green Park, Chennai',
     /**
      * Optional explicit ISO date (YYYY-MM-DD) to determine upcoming status.
      * When left null, the component checks the next January 26 relative to current date.
      */
     isoDate: '2027-01-26',
     description:
-      'An intimate live strategic business session led by Ajith Kumar in Chennai — crafted for founders seeking sharper clarity on profitable sales, systems, and expansion. Submit an enquiry to receive official event communications directly from our team.',
-    ctaLabel: 'Enquire About Chennai Event',
-    interestKey: 'Live Event Enquiry — Chennai (January 26)',
+      'A full-day live strategic business immersion led by Ajith Kumar in Chennai — crafted for Tamil founders and business owners seeking sharper clarity on premium sales, profitable systems, and scalable expansion.',
+    ctaLabel: 'Reserve Your Seat — Chennai Event',
+    interestKey: 'Live Event Enquiry — Chennai (26 Jan 2027)',
+    badgeImageSrc: '/images/premium-sales-secret-badge.jpg',
+    badgeImageAlt: 'The New Premium Sales Secret — Limited Edition emblem',
     imageSrc: '/images/keynote-stage.jpg',
     imageAlt: 'Architectural obsidian keynote stage illuminated by a single warm spotlight',
   },
@@ -289,7 +317,7 @@ export const siteContent = {
       'Program: Business Expansion Mastery',
       'Program: Employees Management Secrets',
       'Program: BOS — Business Operating System',
-      'Live Event Enquiry — Chennai (January 26)',
+      'Live Event Enquiry — Chennai (26 Jan 2027)',
       'General Executive Enquiry',
     ],
   },

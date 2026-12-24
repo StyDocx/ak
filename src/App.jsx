@@ -78,7 +78,7 @@ export default function App() {
         <Header />
 
         <main id="main-content" className="site-main">
-          <Hero />
+          <Hero onSelectInterest={setSelectedInterest} />
           <Statistics />
           <About />
           <Expertise onSelectInterest={setSelectedInterest} />

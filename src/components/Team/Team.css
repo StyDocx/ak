@@ -93,10 +93,10 @@
 }
 
 .team-card__monogram {
-  font-family: var(--font-bodoni);
-  font-size: 3.6rem;
-  font-weight: 400;
-  letter-spacing: 0.08em;
+  font-family: var(--font-display);
+  font-size: 3.4rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
   color: var(--color-ivory-pure);
   line-height: 1;
 }

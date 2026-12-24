@@ -1,187 +1,214 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { Calendar, Clock, Globe, MapPin, Star } from 'lucide-react';
 import { siteContent } from '../../config/siteContent';
 import './Hero.css';
 
 const easeLuxury = [0.22, 1, 0.36, 1];
 
-export default function Hero() {
-  const { hero, brand } = siteContent;
+export default function Hero({ onSelectInterest }) {
+  const { hero, events } = siteContent;
 
-  const scrollTo = (event, href) => {
-    event.preventDefault();
-    const el = document.getElementById(href.slice(1));
+  const eventCards = [
+    {
+      id: 'date',
+      label: 'Date',
+      value: events.dateDisplay,
+      Icon: Calendar,
+    },
+    {
+      id: 'time',
+      label: 'Time',
+      value: events.timeDisplay,
+      Icon: Clock,
+    },
+    {
+      id: 'language',
+      label: 'Language',
+      value: events.language,
+      Icon: Globe,
+    },
+    {
+      id: 'venue',
+      label: 'Venue',
+      value: events.venue,
+      Icon: MapPin,
+    },
+  ];
+
+  const handleReserveClick = () => {
+    onSelectInterest?.(hero.eventInterestKey);
+    const el = document.getElementById('contact');
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   return (
-    <section id="home" className="hero" aria-label="Introduction">
-      {/* Full-bleed integrated editorial portrait canvas (desktop + right-side mobile blend) */}
-      <motion.div
-        className="hero__media"
-        initial={{ opacity: 0, scale: 1.03 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 1.15, ease: easeLuxury }}
-      >
-        <img
-          src={hero.portraitSrc}
-          alt={hero.portraitAlt}
-          className="hero__portrait"
-          data-parallax="hero"
-          loading="eager"
-          decoding="async"
-        />
-        <div className="hero__veil" aria-hidden="true" />
-        <div className="hero__bottom-feather" aria-hidden="true" />
-      </motion.div>
+    <section id="home" className="hero" aria-label="Introduction and Live Event">
+      {/* Main Top Funnel Zone with Subtle Grid Background */}
+      <div className="hero__top-zone">
+        <div className="hero__grid-bg" aria-hidden="true" />
 
-      {/* Architectural razor-thin champagne-gold diagonal lines */}
-      <div className="hero__diagonal hero__diagonal--primary" aria-hidden="true" />
-      <div className="hero__diagonal hero__diagonal--secondary" aria-hidden="true" />
-
-      {/* Main Editorial Composition */}
-      <div className="hero__body wrap">
-        <div className="hero__copy">
-          <motion.span
-            className="eyebrow hero__eyebrow"
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.85, delay: 0.16, ease: easeLuxury }}
-          >
-            {hero.eyebrow}
-          </motion.span>
-
-          <h1 className="hero__title display-title">
-            <span className="hero__line-mask">
-              <motion.span
-                className="hero__line"
-                initial={{ y: '105%', opacity: 0 }}
-                animate={{ y: '0%', opacity: 1 }}
-                transition={{ duration: 0.9, delay: 0.24, ease: easeLuxury }}
-              >
-                {hero.headlineLine1}
-              </motion.span>
-            </span>
-            <span className="hero__line-mask">
-              <motion.span
-                className="hero__line"
-                initial={{ y: '105%', opacity: 0 }}
-                animate={{ y: '0%', opacity: 1 }}
-                transition={{ duration: 0.9, delay: 0.34, ease: easeLuxury }}
-              >
-                {hero.headlineLine2}
-              </motion.span>
-            </span>
-            <span className="hero__line-mask">
-              <motion.span
-                className="hero__line hero__line--gold"
-                initial={{ y: '105%', opacity: 0 }}
-                animate={{ y: '0%', opacity: 1 }}
-                transition={{ duration: 0.9, delay: 0.44, ease: easeLuxury }}
-              >
-                {hero.headlineAccent}
-              </motion.span>
-            </span>
-          </h1>
-
-          <motion.p
-            className="hero__support"
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.85, delay: 0.56, ease: easeLuxury }}
-          >
-            {hero.supportingText}
-          </motion.p>
-
-          <motion.div
-            className="hero__actions"
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.85, delay: 0.66, ease: easeLuxury }}
-          >
-            <a
-              href={hero.primaryCta.href}
-              onClick={(e) => scrollTo(e, hero.primaryCta.href)}
-              className="action-solid hero__btn-primary"
-            >
-              <span>{hero.primaryCta.label}</span>
-              <ArrowRight size={14} strokeWidth={1.4} className="arrow-icon" />
-            </a>
-
-            <a
-              href={hero.secondaryCta.href}
-              onClick={(e) => scrollTo(e, hero.secondaryCta.href)}
-              className="action-link hero__btn-story"
-            >
-              <span>{hero.secondaryCta.label}</span>
-              <ArrowRight size={14} strokeWidth={1.4} className="arrow-icon" />
-            </a>
-          </motion.div>
-        </div>
-
-        {/* Desktop floating signature note */}
-        <motion.aside
-          className="hero__caption"
-          aria-label="Founder Identity"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 1, delay: 0.8, ease: easeLuxury }}
+        {/* Flush Top-Edge Centered Trust Banner Tab */}
+        <motion.div
+          className="hero__trust-wrap"
+          initial={{ opacity: 0, y: -14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, ease: easeLuxury }}
         >
-          <span className="hero__caption-name">{brand.founder}</span>
-          <span className="hero__caption-role">Business Expansion Expert</span>
-          <span className="hero__caption-line" aria-hidden="true" />
-        </motion.aside>
+          <div className="hero__trust-tab">{hero.trustBanner}</div>
+        </motion.div>
+
+        <div className="wrap hero__inner">
+          {/* Centered Headline Lockup */}
+          <div className="hero__header">
+            <motion.p
+              className="hero__live-line"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.06, ease: easeLuxury }}
+            >
+              <span>{hero.liveBadgePrefix}</span>{' '}
+              <span className="hero__live-word">{hero.liveBadgeTag}</span>{' '}
+              <span>{hero.liveBadgeSuffix}</span>
+            </motion.p>
+
+            <motion.h1
+              className="hero__title"
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: 0.12, ease: easeLuxury }}
+            >
+              <span className="hero__title-line">
+                <span className="hero__title-accent">{hero.headlineLine1Accent}</span>{' '}
+                <span>{hero.headlineLine1Rest}</span>
+              </span>
+              <span className="hero__title-line">
+                <span>{hero.headlineLine2Prefix}</span>{' '}
+                <span className="hero__title-underline">{hero.headlineLine2Underline}</span>
+              </span>
+            </motion.h1>
+
+            <motion.p
+              className="hero__subtitle"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: 0.18, ease: easeLuxury }}
+            >
+              {hero.supportingText}
+            </motion.p>
+          </div>
+
+          {/* Two-Column Centerpiece Stage */}
+          <div className="hero__stage">
+            {/* Left Column: Circular Portrait Halo + Overlapping Floating Speaker Card */}
+            <motion.div
+              className="hero__speaker"
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.72, delay: 0.22, ease: easeLuxury }}
+            >
+              <div className="hero__portrait-halo">
+                <div className="hero__portrait-circle">
+                  <img
+                    src={hero.portraitSrc}
+                    alt={hero.portraitAlt}
+                    className="hero__portrait-img"
+                    loading="eager"
+                    decoding="async"
+                  />
+                </div>
+              </div>
+
+              <div className="hero__speaker-card">
+                <h2 className="hero__speaker-name">{hero.speakerName}</h2>
+                <p className="hero__speaker-role">{hero.speakerRole}</p>
+
+                <div className="hero__proof-box">
+                  <div className="hero__stars" aria-hidden="true">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <Star
+                        key={i}
+                        size={14}
+                        fill="#C5A15B"
+                        color="#C5A15B"
+                        strokeWidth={1.5}
+                      />
+                    ))}
+                  </div>
+                  <div className="hero__proof-text">
+                    <span>
+                      {hero.speakerProofLine1Prefix}{' '}
+                      <strong>{hero.speakerProofLine1Bold}</strong>
+                    </span>
+                    <span>
+                      <strong>{hero.speakerProofLine2Bold}</strong>{' '}
+                      {hero.speakerProofLine2Suffix}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Right Column: 2x2 Event Details Cards + Prominent Gold CTA */}
+            <motion.div
+              className="hero__event-panel"
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.72, delay: 0.26, ease: easeLuxury }}
+            >
+              <div className="hero__details-grid" role="list" aria-label="Live event details">
+                {eventCards.map(({ id, label, value, Icon }) => (
+                  <div key={id} className="hero__detail-card" role="listitem">
+                    <span className="hero__detail-icon" aria-hidden="true">
+                      <Icon size={20} strokeWidth={1.9} />
+                    </span>
+                    <div className="hero__detail-text">
+                      <span className="hero__detail-label">{label}</span>
+                      <span className="hero__detail-value">{value}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="hero__cta-wrap">
+                <div className="hero__cta-badge">
+                  <span className="hero__cta-dot" aria-hidden="true" />
+                  <span>{hero.ctaBadge}</span>
+                </div>
+
+                <button
+                  type="button"
+                  className="hero__cta-button"
+                  onClick={handleReserveClick}
+                >
+                  <span className="hero__cta-sheen" aria-hidden="true" />
+                  <span className="hero__cta-main">{hero.ctaTitle}</span>
+                  <span className="hero__cta-sub">{hero.ctaSubtitle}</span>
+                </button>
+
+                <p className="hero__cta-footnote">
+                  <span>{hero.ctaFootnotePrefix}</span>{' '}
+                  <span className="hero__chip">{hero.ctaFootnoteTag1}</span>{' '}
+                  <span>+</span>{' '}
+                  <span className="hero__chip">{hero.ctaFootnoteTag2}</span>
+                </p>
+              </div>
+            </motion.div>
+          </div>
+        </div>
       </div>
 
-      {/* Mobile Two-Column Editorial Identity Bar + Centered Scroll Cue (matching mobile mockup) */}
-      <motion.div
-        className="hero__mobile-meta wrap"
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.85, delay: 0.72, ease: easeLuxury }}
-      >
-        <div className="hero__mobile-identity">
-          <div className="hero__mobile-id-left">
-            <span className="hero__mobile-name">{brand.founder}</span>
-            <span className="hero__mobile-role">BUSINESS EXPANSION EXPERT</span>
-            <span className="hero__mobile-gold-dash" aria-hidden="true" />
-          </div>
-
-          <span className="hero__mobile-vrule" aria-hidden="true" />
-
-          <div className="hero__mobile-id-right">
-            <span>GLOBAL TAMIL BUSINESS COACH ·</span>
-            <span>BUSINESS EXPANSION EXPERT</span>
-          </div>
+      {/* Pure White Bottom Transition Band (matching reference viewport rhythm) */}
+      <div className="hero__transition-band">
+        <div className="wrap hero__transition">
+          <h2 className="hero__transition-title">
+            {hero.transitionPrefix}
+            <span className="hero__title-accent">{hero.transitionAccent}</span>
+            {hero.transitionSuffix}
+          </h2>
+          <span className="hero__transition-bar" aria-hidden="true" />
         </div>
-
-        <a
-          href="#statistics"
-          onClick={(e) => scrollTo(e, '#statistics')}
-          className="hero__mobile-scroll"
-          aria-label="Scroll to explore"
-        >
-          <span className="hero__mouse-icon" aria-hidden="true">
-            <span className="hero__mouse-dot" />
-          </span>
-          <span className="hero__mobile-scroll-label">SCROLL TO EXPLORE</span>
-          <span className="hero__mobile-scroll-stem" aria-hidden="true" />
-        </a>
-      </motion.div>
-
-      {/* Desktop Bottom Architectural Micro-Bar */}
-      <motion.div
-        className="hero__footer"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 1, delay: 0.85, ease: easeLuxury }}
-      >
-        <div className="wrap hero__footer-inner">
-          <span className="hero__footer-left">{hero.positioning}</span>
-          <span className="hero__footer-right">{brand.philosophy}</span>
-        </div>
-      </motion.div>
+      </div>
     </section>
   );
 }

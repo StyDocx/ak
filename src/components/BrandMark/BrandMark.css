@@ -7,14 +7,14 @@
 
 .brand-mark__logo {
   display: block;
-  height: 54px;
+  height: 44px;
   width: auto;
   object-fit: contain;
-  transition: height var(--duration-base) var(--ease-editorial);
+  transition: height var(--t-base) var(--ease-luxury);
 }
 
 .brand-mark--compact .brand-mark__logo {
-  height: 46px;
+  height: 40px;
 }
 
 .brand-mark--light .brand-mark__logo {

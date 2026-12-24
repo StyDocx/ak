@@ -24,23 +24,23 @@
 
 .stories__open-mark {
   display: block;
-  font-family: var(--font-serif);
-  font-size: 5.5rem;
-  line-height: 0.55;
+  font-family: var(--font-display);
+  font-size: 4.5rem;
+  font-weight: 800;
+  line-height: 0.6;
   color: var(--color-gold);
   margin-bottom: 1.25rem;
   user-select: none;
 }
 
 .stories__big-quote {
-  font-family: var(--font-serif);
-  font-size: clamp(2rem, 3.6vw, 3.35rem);
-  font-style: italic;
-  font-weight: 400;
-  line-height: 1.18;
-  letter-spacing: -0.015em;
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 2.85vw, 2.65rem);
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.025em;
   color: var(--ink-primary);
-  max-width: 22ch;
+  max-width: 24ch;
 }
 
 .stories__byline {
