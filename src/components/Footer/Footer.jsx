@@ -5,13 +5,16 @@ import BrandMark from '../BrandMark/BrandMark';
 import { siteContent } from '../../config/siteContent';
 import './Footer.css';
 
-export default function Footer() {
-  const { brand, navigation, contact } = siteContent;
+export default function Footer({ onNavigate }) {
+  const { brand, navigation } = siteContent;
 
   const scrollTo = (event, href) => {
     event.preventDefault();
-    const el = document.getElementById(href.slice(1));
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (href === '#about') {
+      onNavigate?.('about');
+      return;
+    }
+    onNavigate?.('home', href.slice(1));
   };
 
   const scrollTop = () => {
@@ -49,21 +52,6 @@ export default function Footer() {
               ))}
             </ul>
 
-            {contact.socials.length > 0 && (
-              <div className="editorial-footer__socials">
-                {contact.socials.map((s) => (
-                  <a
-                    key={s.label}
-                    href={s.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="editorial-footer__social"
-                  >
-                    {s.label}
-                  </a>
-                ))}
-              </div>
-            )}
           </nav>
         </div>
 

@@ -1,0 +1,71 @@
+/* ==========================================================================
+   SECTION 07 — FINAL CTA
+   Full-Width Obsidian Banner with Gold Accent Headline & Solid Gold Button
+   ========================================================================== */
+
+.final-cta {
+  background-color: var(--color-obsidian);
+  border-top: 1px solid rgba(197, 161, 91, 0.26);
+  border-bottom: 1px solid var(--rule-light);
+  padding-block: clamp(2.6rem, 4.8vw, 3.75rem);
+}
+
+.final-cta__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem 2.5rem;
+}
+
+.final-cta__heading {
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 2.85vw, 2.35rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+  color: var(--color-white);
+}
+
+.final-cta__accent {
+  color: var(--color-gold);
+}
+
+.final-cta__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 196px;
+  padding: 1.05rem 2.25rem;
+  border-radius: 6px;
+  background-color: var(--color-gold);
+  color: var(--color-obsidian);
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: 0 10px 26px rgba(197, 161, 91, 0.25);
+  transition:
+    transform var(--t-fast) var(--ease-luxury),
+    filter var(--t-fast) var(--ease-luxury),
+    box-shadow var(--t-fast) var(--ease-luxury);
+}
+
+.final-cta__btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.07);
+  box-shadow: 0 14px 32px rgba(197, 161, 91, 0.36);
+}
+
+@media (max-width: 780px) {
+  .final-cta__inner {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .final-cta__btn {
+    width: 100%;
+  }
+}
+

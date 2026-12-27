@@ -41,9 +41,9 @@
   --shadow-card-hover: 0 18px 44px rgba(17, 17, 17, 0.1);
   --shadow-gold: 0 14px 32px rgba(197, 161, 91, 0.28);
 
-  /* Modern Geometric Sans-Serif Typography (Zero Serif) */
-  --font-display: 'Plus Jakarta Sans', 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-sans: 'Manrope', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  /* Modern Geometric Sans-Serif Typography (Zero Serif, Bilingual Tamil + English) */
+  --font-display: 'Plus Jakarta Sans', 'Noto Sans Tamil', 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Manrope', 'Noto Sans Tamil', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 
   /* Crisp Executive Sans Scale */
   --type-micro: 0.7rem;

@@ -1,214 +1,231 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { Calendar, Clock, Globe, MapPin, Star } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { siteContent } from '../../config/siteContent';
 import './Hero.css';
 
-const easeLuxury = [0.22, 1, 0.36, 1];
+const SLIDE_DURATION_MS = 5500;
+const easeCinema = [0.22, 1, 0.36, 1];
 
-export default function Hero({ onSelectInterest }) {
-  const { hero, events } = siteContent;
+const slideVariants = {
+  enter: (direction) => ({
+    x: direction >= 0 ? '6%' : '-6%',
+    opacity: 0,
+    scale: 1.05,
+  }),
+  center: {
+    x: '0%',
+    opacity: 1,
+    scale: 1,
+    transition: {
+      x: { duration: 0.9, ease: easeCinema },
+      opacity: { duration: 0.75, ease: easeCinema },
+      scale: { duration: 5.5, ease: 'linear' },
+    },
+  },
+  exit: (direction) => ({
+    x: direction >= 0 ? '-6%' : '6%',
+    opacity: 0,
+    scale: 0.985,
+    transition: {
+      duration: 0.7,
+      ease: easeCinema,
+    },
+  }),
+};
 
-  const eventCards = [
-    {
-      id: 'date',
-      label: 'Date',
-      value: events.dateDisplay,
-      Icon: Calendar,
-    },
-    {
-      id: 'time',
-      label: 'Time',
-      value: events.timeDisplay,
-      Icon: Clock,
-    },
-    {
-      id: 'language',
-      label: 'Language',
-      value: events.language,
-      Icon: Globe,
-    },
-    {
-      id: 'venue',
-      label: 'Venue',
-      value: events.venue,
-      Icon: MapPin,
-    },
-  ];
+export default function Hero({ onOpenEnquiry, onOpenEventModal }) {
+  const { hero } = siteContent;
+  const slides = hero.featureCards;
+  const heroRef = useRef(null);
 
-  const handleReserveClick = () => {
-    onSelectInterest?.(hero.eventInterestKey);
-    const el = document.getElementById('contact');
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+
+  const backdropY = useTransform(scrollYProgress, [0, 1], ['0%', '14%']);
+  const overlayOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.25]);
+  const overlayY = useTransform(scrollYProgress, [0, 1], ['0%', '-6%']);
+
+  const [[activeIndex, direction], setSlideState] = useState([0, 1]);
+
+  const activeSlide = slides[activeIndex];
+
+  const goNext = useCallback(() => {
+    setSlideState(([prev]) => [(prev + 1) % slides.length, 1]);
+  }, [slides.length]);
+
+  const goPrev = useCallback(() => {
+    setSlideState(([prev]) => [prev === 0 ? slides.length - 1 : prev - 1, -1]);
+  }, [slides.length]);
+
+  const goToSlide = (targetIdx) => {
+    if (targetIdx === activeIndex) return;
+    setSlideState([targetIdx, targetIdx > activeIndex ? 1 : -1]);
+  };
+
+  // Continuous automatic carousel cycle
+  useEffect(() => {
+    if (slides.length <= 1) return;
+    const timer = window.setInterval(goNext, SLIDE_DURATION_MS);
+    return () => window.clearInterval(timer);
+  }, [goNext, slides.length, activeIndex]);
+
+  const handleSlideAction = (slide) => {
+    if (slide.actionType === 'event-modal') {
+      onOpenEventModal?.();
+    } else {
+      onOpenEnquiry?.(slide.enquiryContext);
+    }
   };
 
   return (
-    <section id="home" className="hero" aria-label="Introduction and Live Event">
-      {/* Main Top Funnel Zone with Subtle Grid Background */}
-      <div className="hero__top-zone">
-        <div className="hero__grid-bg" aria-hidden="true" />
+    <section
+      id="home"
+      ref={heroRef}
+      className="hero"
+      aria-label="Featured Banners and Hero Carousel"
+    >
+      {/* Full-Bleed Animated Background Poster Carousel (1 poster at a time) */}
+      <motion.div
+        className="hero__backdrop"
+        style={{ y: backdropY }}
+        aria-hidden="true"
+      >
+        <AnimatePresence initial={false} custom={direction} mode="sync">
+          <motion.div
+            key={`ambient-${activeSlide.id}`}
+            className="hero__ambient-layer"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.9, ease: easeCinema }}
+          >
+            <img
+              src={activeSlide.imageSrc}
+              alt=""
+              className="hero__ambient-img"
+              loading="eager"
+              decoding="async"
+            />
+          </motion.div>
+        </AnimatePresence>
 
-        {/* Flush Top-Edge Centered Trust Banner Tab */}
+        <div className="hero__stage-frame">
+          <AnimatePresence initial={false} custom={direction} mode="sync">
+            <motion.div
+              key={activeSlide.id}
+              custom={direction}
+              variants={slideVariants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              className="hero__slide-layer"
+            >
+              <img
+                src={activeSlide.imageSrc}
+                alt={activeSlide.imageAlt}
+                className="hero__slide-img"
+                loading="eager"
+                decoding="async"
+              />
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        {/* Soft Top & Bottom Vignettes so Typography & Controls Stay Razor-Sharp */}
+        <div className="hero__vignette-top" />
+        <div className="hero__vignette-bottom" />
+      </motion.div>
+
+      {/* Interactive Overlay Content */}
+      <motion.div
+        className="hero__overlay"
+        style={{ opacity: overlayOpacity, y: overlayY }}
+      >
+        {/* Top Editorial Headline Bar */}
         <motion.div
-          className="hero__trust-wrap"
-          initial={{ opacity: 0, y: -14 }}
+          className="wrap hero__top-bar"
+          initial={{ opacity: 0, y: -12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, ease: easeLuxury }}
+          transition={{ duration: 0.7, ease: easeCinema }}
         >
-          <div className="hero__trust-tab">{hero.trustBanner}</div>
+          <h1 className="hero__title">
+            <span>{hero.headlineLine1}</span>{' '}
+            <span className="hero__title-accent">{hero.headlineLine2}</span>
+          </h1>
+          <p className="hero__tagline">{hero.tagline}</p>
         </motion.div>
 
-        <div className="wrap hero__inner">
-          {/* Centered Headline Lockup */}
-          <div className="hero__header">
-            <motion.p
-              className="hero__live-line"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.06, ease: easeLuxury }}
-            >
-              <span>{hero.liveBadgePrefix}</span>{' '}
-              <span className="hero__live-word">{hero.liveBadgeTag}</span>{' '}
-              <span>{hero.liveBadgeSuffix}</span>
-            </motion.p>
+        {/* Clickable Middle Poster Area + Side Carousel Arrows */}
+        <div className="hero__middle">
+          <button
+            type="button"
+            className="hero__arrow hero__arrow--prev"
+            onClick={goPrev}
+            aria-label="Previous banner poster"
+          >
+            <ChevronLeft size={22} strokeWidth={2} />
+          </button>
 
-            <motion.h1
-              className="hero__title"
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.12, ease: easeLuxury }}
-            >
-              <span className="hero__title-line">
-                <span className="hero__title-accent">{hero.headlineLine1Accent}</span>{' '}
-                <span>{hero.headlineLine1Rest}</span>
-              </span>
-              <span className="hero__title-line">
-                <span>{hero.headlineLine2Prefix}</span>{' '}
-                <span className="hero__title-underline">{hero.headlineLine2Underline}</span>
-              </span>
-            </motion.h1>
+          <button
+            type="button"
+            className="hero__poster-hitbox"
+            onClick={() => handleSlideAction(activeSlide)}
+            aria-label={`${activeSlide.title} — ${activeSlide.ctaHint}`}
+          />
 
-            <motion.p
-              className="hero__subtitle"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.18, ease: easeLuxury }}
+          <button
+            type="button"
+            className="hero__arrow hero__arrow--next"
+            onClick={goNext}
+            aria-label="Next banner poster"
+          >
+            <ChevronRight size={22} strokeWidth={2} />
+          </button>
+        </div>
+
+        {/* Bottom Dock: CTAs + Live Animated Carousel Progress Indicators */}
+        <div className="wrap hero__bottom-dock">
+          <div className="hero__actions">
+            <button
+              type="button"
+              className="hero__cta-primary"
+              onClick={() => onOpenEnquiry?.('Book a Call')}
             >
-              {hero.supportingText}
-            </motion.p>
+              {hero.primaryCta}
+            </button>
+
+            <button
+              type="button"
+              className="hero__cta-secondary"
+              onClick={() => handleSlideAction(activeSlide)}
+            >
+              <span>{activeSlide.ctaHint}</span>
+              <ArrowRight size={15} strokeWidth={2.2} className="hero__cta-arrow" />
+            </button>
           </div>
 
-          {/* Two-Column Centerpiece Stage */}
-          <div className="hero__stage">
-            {/* Left Column: Circular Portrait Halo + Overlapping Floating Speaker Card */}
-            <motion.div
-              className="hero__speaker"
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.72, delay: 0.22, ease: easeLuxury }}
-            >
-              <div className="hero__portrait-halo">
-                <div className="hero__portrait-circle">
-                  <img
-                    src={hero.portraitSrc}
-                    alt={hero.portraitAlt}
-                    className="hero__portrait-img"
-                    loading="eager"
-                    decoding="async"
-                  />
-                </div>
-              </div>
-
-              <div className="hero__speaker-card">
-                <h2 className="hero__speaker-name">{hero.speakerName}</h2>
-                <p className="hero__speaker-role">{hero.speakerRole}</p>
-
-                <div className="hero__proof-box">
-                  <div className="hero__stars" aria-hidden="true">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star
-                        key={i}
-                        size={14}
-                        fill="#C5A15B"
-                        color="#C5A15B"
-                        strokeWidth={1.5}
-                      />
-                    ))}
-                  </div>
-                  <div className="hero__proof-text">
-                    <span>
-                      {hero.speakerProofLine1Prefix}{' '}
-                      <strong>{hero.speakerProofLine1Bold}</strong>
-                    </span>
-                    <span>
-                      <strong>{hero.speakerProofLine2Bold}</strong>{' '}
-                      {hero.speakerProofLine2Suffix}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Right Column: 2x2 Event Details Cards + Prominent Gold CTA */}
-            <motion.div
-              className="hero__event-panel"
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.72, delay: 0.26, ease: easeLuxury }}
-            >
-              <div className="hero__details-grid" role="list" aria-label="Live event details">
-                {eventCards.map(({ id, label, value, Icon }) => (
-                  <div key={id} className="hero__detail-card" role="listitem">
-                    <span className="hero__detail-icon" aria-hidden="true">
-                      <Icon size={20} strokeWidth={1.9} />
-                    </span>
-                    <div className="hero__detail-text">
-                      <span className="hero__detail-label">{label}</span>
-                      <span className="hero__detail-value">{value}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="hero__cta-wrap">
-                <div className="hero__cta-badge">
-                  <span className="hero__cta-dot" aria-hidden="true" />
-                  <span>{hero.ctaBadge}</span>
-                </div>
-
+          {/* Minimal Circular Slide Dots */}
+          <div className="hero__dots" role="tablist" aria-label="Featured banners">
+            {slides.map((slide, idx) => {
+              const isActive = idx === activeIndex;
+              return (
                 <button
+                  key={slide.id}
                   type="button"
-                  className="hero__cta-button"
-                  onClick={handleReserveClick}
-                >
-                  <span className="hero__cta-sheen" aria-hidden="true" />
-                  <span className="hero__cta-main">{hero.ctaTitle}</span>
-                  <span className="hero__cta-sub">{hero.ctaSubtitle}</span>
-                </button>
-
-                <p className="hero__cta-footnote">
-                  <span>{hero.ctaFootnotePrefix}</span>{' '}
-                  <span className="hero__chip">{hero.ctaFootnoteTag1}</span>{' '}
-                  <span>+</span>{' '}
-                  <span className="hero__chip">{hero.ctaFootnoteTag2}</span>
-                </p>
-              </div>
-            </motion.div>
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-label={`View ${slide.title} banner`}
+                  className={`hero__dot ${isActive ? 'hero__dot--active' : ''}`}
+                  onClick={() => goToSlide(idx)}
+                />
+              );
+            })}
           </div>
         </div>
-      </div>
-
-      {/* Pure White Bottom Transition Band (matching reference viewport rhythm) */}
-      <div className="hero__transition-band">
-        <div className="wrap hero__transition">
-          <h2 className="hero__transition-title">
-            {hero.transitionPrefix}
-            <span className="hero__title-accent">{hero.transitionAccent}</span>
-            {hero.transitionSuffix}
-          </h2>
-          <span className="hero__transition-bar" aria-hidden="true" />
-        </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

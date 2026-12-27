@@ -1,0 +1,66 @@
+/* ==========================================================================
+   SECTION 04 — BOOK YOUR 1:1 BUSINESS CONSULTATION
+   Full-Width Champagne Gold Banner with High-Contrast Obsidian CTA
+   ========================================================================== */
+
+.consult-banner {
+  background-color: var(--color-gold);
+  padding-block: clamp(2.25rem, 4vw, 3.25rem);
+}
+
+.consult-banner__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem 2.5rem;
+}
+
+.consult-banner__heading {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.75vw, 2.25rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+  color: var(--color-obsidian);
+}
+
+.consult-banner__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.05rem 2rem;
+  border-radius: 6px;
+  background-color: var(--color-obsidian);
+  color: var(--color-white);
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 10px 24px rgba(17, 17, 17, 0.22);
+  transition:
+    transform var(--t-fast) var(--ease-luxury),
+    background-color var(--t-fast) var(--ease-luxury),
+    box-shadow var(--t-fast) var(--ease-luxury);
+}
+
+.consult-banner__cta:hover {
+  transform: translateY(-2px);
+  background-color: #1f1f1f;
+  box-shadow: 0 14px 28px rgba(17, 17, 17, 0.3);
+}
+
+@media (max-width: 780px) {
+  .consult-banner__inner {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .consult-banner__cta {
+    width: 100%;
+    white-space: normal;
+  }
+}
+

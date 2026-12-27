@@ -1,128 +1,138 @@
-.nav-bar {
+/* ==========================================================================
+   HEADER — Obsidian Bar with Light AK BrandMark, Clean Nav & Gold CTA
+   ========================================================================== */
+
+.site-header {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   z-index: 120;
-  height: var(--header-h-compact);
-  background-color: transparent;
-  border-bottom: 1px solid transparent;
-  pointer-events: none;
+  height: 78px;
+  background-color: var(--color-obsidian);
+  border-bottom: 1px solid rgba(197, 161, 91, 0.22);
   transition:
     height var(--t-base) var(--ease-luxury),
-    background-color var(--t-base) var(--ease-luxury),
-    border-color var(--t-base) var(--ease-luxury),
     box-shadow var(--t-base) var(--ease-luxury);
 }
 
-.nav-bar--scrolled {
-  height: var(--header-h-compact);
-  background-color: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(12px);
-  border-bottom-color: var(--rule-dark);
-  box-shadow: 0 6px 24px rgba(17, 17, 17, 0.05);
-  pointer-events: auto;
+.site-header--scrolled {
+  height: 68px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.26);
 }
 
-.nav-bar__inner {
+.site-header__inner {
   height: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 2rem;
+  gap: 1.5rem;
 }
 
-.nav-bar__logo {
+.site-header__logo {
   flex-shrink: 0;
-  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
 }
 
-.nav-bar__nav {
+.site-header__right {
   display: flex;
   align-items: center;
-  opacity: 0;
-  transform: translateY(-6px);
-  pointer-events: none;
-  transition:
-    opacity var(--t-base) var(--ease-luxury),
-    transform var(--t-base) var(--ease-luxury);
+  gap: clamp(1.25rem, 2.6vw, 2.5rem);
 }
 
-.nav-bar--scrolled .nav-bar__nav {
-  opacity: 1;
-  transform: translateY(0);
-  pointer-events: auto;
-}
-
-.nav-bar__list {
+.site-header__nav {
   display: flex;
   align-items: center;
-  gap: clamp(1rem, 1.8vw, 2.2rem);
 }
 
-.nav-bar__link {
+.site-header__list {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.25rem, 2.2vw, 2.25rem);
+}
+
+.site-header__link {
   position: relative;
   display: inline-block;
-  padding-block: 0.35rem;
-  font-family: var(--font-sans);
-  font-size: 0.68rem;
+  padding-block: 0.3rem;
+  font-family: var(--font-display);
+  font-size: 0.88rem;
   font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-secondary);
+  letter-spacing: 0.01em;
+  color: rgba(255, 255, 255, 0.86);
   white-space: nowrap;
   transition: color var(--t-fast) var(--ease-calm);
 }
 
-.nav-bar__link::after {
+.site-header__link::after {
   content: '';
   position: absolute;
   left: 0;
   bottom: 0;
   width: 100%;
-  height: 1px;
+  height: 1.5px;
   background-color: var(--color-gold);
   transform: scaleX(0);
   transform-origin: right;
   transition: transform var(--t-base) var(--ease-luxury);
 }
 
-.nav-bar__link:hover,
-.nav-bar__link--active {
-  color: var(--ink-primary);
+.site-header__link:hover,
+.site-header__link--active {
+  color: var(--color-white);
 }
 
-.nav-bar__link:hover::after,
-.nav-bar__link--active::after {
+.site-header__link:hover::after,
+.site-header__link--active::after {
   transform: scaleX(1);
   transform-origin: left;
 }
 
-.nav-bar__burger {
+.site-header__cta {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
-  padding: 0.35rem 0;
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--ink-primary);
-  pointer-events: auto;
-  transition: color var(--t-fast) var(--ease-calm);
+  justify-content: center;
+  padding: 0.68rem 1.45rem;
+  border-radius: 5px;
+  background-color: var(--color-gold);
+  color: var(--color-obsidian);
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  transition:
+    background-color var(--t-fast) var(--ease-luxury),
+    transform var(--t-fast) var(--ease-luxury),
+    filter var(--t-fast) var(--ease-luxury);
 }
 
-.nav-bar__burger:hover {
+.site-header__cta:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+}
+
+.site-header__cta--full {
+  width: 100%;
+  padding-block: 1rem;
+  font-size: 0.94rem;
+}
+
+.site-header__burger {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-ivory);
+  padding: 0.35rem;
+  transition: color var(--t-fast);
+}
+
+.site-header__burger:hover {
   color: var(--color-gold);
 }
 
-@media (min-width: 1181px) {
-  .nav-bar--scrolled .nav-bar__burger {
-    display: none;
-  }
-}
-
-/* Full-screen Obsidian Mobile Menu */
+/* Mobile Navigation Drawer */
 .nav-overlay {
   position: fixed;
   inset: 0;
@@ -135,7 +145,7 @@
 }
 
 .nav-overlay__top {
-  height: var(--header-h-compact);
+  height: 68px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -146,13 +156,13 @@
 .nav-overlay__close {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.22em;
+  gap: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--color-ivory);
-  transition: color var(--t-fast);
 }
 
 .nav-overlay__close:hover {
@@ -164,8 +174,8 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding-block: 2.5rem 3rem;
-  gap: 3rem;
+  padding-block: 2.25rem 2.75rem;
+  gap: 2.5rem;
 }
 
 .nav-overlay__item {
@@ -175,22 +185,22 @@
 .nav-overlay__link {
   display: flex;
   align-items: baseline;
-  gap: 1.25rem;
-  padding-block: 0.95rem;
+  gap: 1.15rem;
+  padding-block: 1rem;
 }
 
 .nav-overlay__num {
-  font-size: 0.66rem;
-  letter-spacing: 0.22em;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
   color: var(--color-gold);
 }
 
 .nav-overlay__text {
   font-family: var(--font-display);
-  font-size: clamp(1.55rem, 5vw, 2.3rem);
+  font-size: clamp(1.5rem, 5.5vw, 2.2rem);
   font-weight: 700;
   letter-spacing: -0.02em;
-  line-height: 1.15;
   color: var(--color-ivory);
   transition: color var(--t-fast), transform var(--t-base) var(--ease-luxury);
 }
@@ -204,47 +214,34 @@
 .nav-overlay__foot {
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 1.25rem;
 }
 
 .nav-overlay__philosophy {
-  font-size: 0.7rem;
-  letter-spacing: 0.2em;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--color-gold);
+  color: var(--ink-light-muted);
+  text-align: center;
 }
 
-.nav-overlay__vision {
-  font-family: var(--font-display);
-  font-size: 1.08rem;
-  font-weight: 500;
-  color: var(--ink-light-secondary);
-}
-
-@media (max-width: 1180px) {
-  .nav-bar__nav {
+@media (max-width: 960px) {
+  .site-header__nav {
     display: none;
   }
 
-  .nav-bar__burger {
+  .site-header__burger {
     display: inline-flex;
   }
 }
 
-@media (max-width: 640px) {
-  .nav-bar {
-    height: 64px;
+@media (max-width: 520px) {
+  .site-header {
+    height: 68px;
   }
 
-  .nav-bar--scrolled {
-    height: 60px;
-  }
-
-  .nav-bar__burger {
-    padding: 0.4rem 0.5rem;
-  }
-
-  .nav-bar__burger-label {
-    display: none;
+  .site-header__cta {
+    padding: 0.56rem 1rem;
+    font-size: 0.78rem;
   }
 }

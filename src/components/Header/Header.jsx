@@ -5,19 +5,24 @@ import BrandMark from '../BrandMark/BrandMark';
 import { siteContent } from '../../config/siteContent';
 import './Header.css';
 
-export default function Header() {
+export default function Header({ currentPage, onNavigate, onOpenEnquiry }) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeHref, setActiveHref] = useState('#home');
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 140);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   useEffect(() => {
+    if (currentPage === 'about') {
+      setActiveHref('#about');
+      return;
+    }
+
     const ids = siteContent.navigation.map((n) => n.href.slice(1));
     const els = ids.map((id) => document.getElementById(id)).filter(Boolean);
     if (!els.length) return;
@@ -29,12 +34,12 @@ export default function Header() {
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
         if (hit?.target?.id) setActiveHref(`#${hit.target.id}`);
       },
-      { rootMargin: '-32% 0px -54% 0px', threshold: [0.1, 0.35] }
+      { rootMargin: '-28% 0px -56% 0px', threshold: [0.1, 0.35] }
     );
 
     els.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, []);
+  }, [currentPage]);
 
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? 'hidden' : '';
@@ -46,60 +51,86 @@ export default function Header() {
   const navigateTo = (event, href) => {
     event.preventDefault();
     setMobileOpen(false);
-    const el = document.getElementById(href.slice(1));
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      setActiveHref(href);
+
+    if (href === '#about') {
+      onNavigate?.('about');
+      setActiveHref('#about');
+      return;
     }
+
+    if (href === '#home') {
+      onNavigate?.('home');
+      setActiveHref('#home');
+      return;
+    }
+
+    onNavigate?.('home', href.slice(1));
+    setActiveHref(href);
+  };
+
+  const handleBookCall = () => {
+    setMobileOpen(false);
+    onOpenEnquiry?.('Book a Call');
   };
 
   return (
     <>
-      <header className={`nav-bar ${scrolled ? 'nav-bar--scrolled' : ''}`}>
-        <div className="nav-bar__inner wrap">
+      <header className={`site-header ${scrolled ? 'site-header--scrolled' : ''}`}>
+        <div className="site-header__inner wrap">
           <a
             href="#home"
             onClick={(e) => navigateTo(e, '#home')}
-            className="nav-bar__logo"
+            className="site-header__logo"
             aria-label="AK — The Gamechanger Home"
           >
-            <BrandMark variant="dark" compact={scrolled} />
+            <BrandMark variant="light" compact />
           </a>
 
-          <nav className="nav-bar__nav" aria-label="Primary Navigation">
-            <ul className="nav-bar__list">
-              {siteContent.navigation.map((item) => (
-                <li key={item.href}>
-                  <a
-                    href={item.href}
-                    onClick={(e) => navigateTo(e, item.href)}
-                    className={`nav-bar__link ${activeHref === item.href ? 'nav-bar__link--active' : ''}`}
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <div className="site-header__right">
+            <nav className="site-header__nav" aria-label="Primary Navigation">
+              <ul className="site-header__list">
+                {siteContent.navigation.map((item) => (
+                  <li key={item.href}>
+                    <a
+                      href={item.href}
+                      onClick={(e) => navigateTo(e, item.href)}
+                      className={`site-header__link ${
+                        activeHref === item.href ? 'site-header__link--active' : ''
+                      }`}
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
 
-          <button
-            type="button"
-            className="nav-bar__burger"
-            onClick={() => setMobileOpen((v) => !v)}
-            aria-expanded={mobileOpen}
-            aria-controls="editorial-mobile-nav"
-            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-          >
-            <span className="nav-bar__burger-label">{mobileOpen ? 'Close' : 'Menu'}</span>
-            {mobileOpen ? <X size={24} strokeWidth={1.4} /> : <Menu size={26} strokeWidth={1.4} />}
-          </button>
+            <button
+              type="button"
+              className="site-header__cta"
+              onClick={handleBookCall}
+            >
+              {siteContent.hero.primaryCta}
+            </button>
+
+            <button
+              type="button"
+              className="site-header__burger"
+              onClick={() => setMobileOpen((v) => !v)}
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-nav-drawer"
+              aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+            >
+              {mobileOpen ? <X size={24} strokeWidth={1.8} /> : <Menu size={24} strokeWidth={1.8} />}
+            </button>
+          </div>
         </div>
       </header>
 
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            id="editorial-mobile-nav"
+            id="mobile-nav-drawer"
             className="nav-overlay"
             role="dialog"
             aria-modal="true"
@@ -107,7 +138,7 @@ export default function Header() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
           >
             <div className="nav-overlay__top wrap">
               <BrandMark variant="light" compact />
@@ -118,7 +149,7 @@ export default function Header() {
                 aria-label="Close navigation"
               >
                 <span>Close</span>
-                <X size={18} strokeWidth={1.3} />
+                <X size={20} strokeWidth={1.6} />
               </button>
             </div>
 
@@ -129,11 +160,11 @@ export default function Header() {
                     <motion.li
                       key={item.href}
                       className="nav-overlay__item"
-                      initial={{ opacity: 0, y: 18 }}
+                      initial={{ opacity: 0, y: 16 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{
-                        duration: 0.45,
-                        delay: 0.05 + idx * 0.045,
+                        duration: 0.4,
+                        delay: 0.04 + idx * 0.05,
                         ease: [0.22, 1, 0.36, 1],
                       }}
                     >
@@ -153,8 +184,14 @@ export default function Header() {
               </nav>
 
               <div className="nav-overlay__foot">
+                <button
+                  type="button"
+                  className="site-header__cta site-header__cta--full"
+                  onClick={handleBookCall}
+                >
+                  {siteContent.hero.primaryCta}
+                </button>
                 <p className="nav-overlay__philosophy">{siteContent.brand.philosophy}</p>
-                <p className="nav-overlay__vision">{siteContent.brand.vision}</p>
               </div>
             </div>
           </motion.div>
