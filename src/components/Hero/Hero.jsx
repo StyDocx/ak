@@ -1,7 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
-import { siteContent } from '../../config/siteContent';
+import {
+  getBanners,
+  getDefaultBanners,
+  getHeroMeta,
+  subscribeAdminStore,
+} from '../../utils/adminStore';
 import './Hero.css';
 
 const SLIDE_DURATION_MS = 5500;
@@ -35,8 +40,21 @@ const slideVariants = {
 };
 
 export default function Hero({ onOpenEnquiry, onOpenEventModal }) {
-  const { hero } = siteContent;
-  const slides = hero.featureCards;
+  const [heroMeta, setHeroMeta] = useState(getHeroMeta);
+  const [slides, setSlides] = useState(() => {
+    const active = getBanners().filter((b) => b.active !== false);
+    return active.length > 0 ? active : getDefaultBanners();
+  });
+
+  useEffect(() => {
+    const refresh = () => {
+      setHeroMeta(getHeroMeta());
+      const active = getBanners().filter((b) => b.active !== false);
+      setSlides(active.length > 0 ? active : getDefaultBanners());
+    };
+    return subscribeAdminStore(refresh);
+  }, []);
+
   const heroRef = useRef(null);
 
   const { scrollYProgress } = useScroll({
@@ -50,7 +68,8 @@ export default function Hero({ onOpenEnquiry, onOpenEventModal }) {
 
   const [[activeIndex, direction], setSlideState] = useState([0, 1]);
 
-  const activeSlide = slides[activeIndex];
+  const safeIndex = slides.length > 0 ? activeIndex % slides.length : 0;
+  const activeSlide = slides[safeIndex] || slides[0];
 
   const goNext = useCallback(() => {
     setSlideState(([prev]) => [(prev + 1) % slides.length, 1]);
@@ -75,8 +94,10 @@ export default function Hero({ onOpenEnquiry, onOpenEventModal }) {
   const handleSlideAction = (slide) => {
     if (slide.actionType === 'event-modal') {
       onOpenEventModal?.();
+    } else if (slide.actionType === 'external-link' && slide.externalUrl) {
+      window.open(slide.externalUrl, '_blank', 'noopener,noreferrer');
     } else {
-      onOpenEnquiry?.(slide.enquiryContext);
+      onOpenEnquiry?.(slide.enquiryContext || slide.title);
     }
   };
 
@@ -152,10 +173,10 @@ export default function Hero({ onOpenEnquiry, onOpenEventModal }) {
           transition={{ duration: 0.7, ease: easeCinema }}
         >
           <h1 className="hero__title">
-            <span>{hero.headlineLine1}</span>{' '}
-            <span className="hero__title-accent">{hero.headlineLine2}</span>
+            <span>{heroMeta.headlineLine1}</span>{' '}
+            <span className="hero__title-accent">{heroMeta.headlineLine2}</span>
           </h1>
-          <p className="hero__tagline">{hero.tagline}</p>
+          <p className="hero__tagline">{heroMeta.tagline}</p>
         </motion.div>
 
         {/* Clickable Middle Poster Area + Side Carousel Arrows */}
@@ -194,7 +215,7 @@ export default function Hero({ onOpenEnquiry, onOpenEventModal }) {
               className="hero__cta-primary"
               onClick={() => onOpenEnquiry?.('Book a Call')}
             >
-              {hero.primaryCta}
+              {heroMeta.primaryCta}
             </button>
 
             <button
@@ -210,7 +231,7 @@ export default function Hero({ onOpenEnquiry, onOpenEventModal }) {
           {/* Minimal Circular Slide Dots */}
           <div className="hero__dots" role="tablist" aria-label="Featured banners">
             {slides.map((slide, idx) => {
-              const isActive = idx === activeIndex;
+              const isActive = idx === safeIndex;
               return (
                 <button
                   key={slide.id}

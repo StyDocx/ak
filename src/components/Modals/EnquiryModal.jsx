@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, Copy, X } from 'lucide-react';
 import { siteContent } from '../../config/siteContent';
+import { addBooking } from '../../utils/adminStore';
 import './Modals.css';
 
 const initialValues = {
@@ -47,6 +48,7 @@ export default function EnquiryModal({ open, context, onClose }) {
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [bookingId, setBookingId] = useState('');
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -113,14 +115,21 @@ export default function EnquiryModal({ open, context, onClose }) {
 
     setSubmitting(true);
     try {
+      const saved = addBooking({
+        ...values,
+        source: context || 'Book a Call',
+      });
+      setBookingId(saved.id);
+
       if (enquiryForm.endpoint) {
         await fetch(enquiryForm.endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({
             ...values,
+            bookingId: saved.id,
             enquiryContext: context || 'Book a Call',
-            submittedAt: new Date().toISOString(),
+            submittedAt: saved.createdAt,
           }),
         });
       }
@@ -193,8 +202,14 @@ export default function EnquiryModal({ open, context, onClose }) {
                   <h3 className="enquiry-success__title">Enquiry Submitted Successfully</h3>
                   <p className="enquiry-success__text">
                     Thank you, <strong>{values.fullName}</strong>. Your enquiry for{' '}
-                    <strong>{context || 'Book a Call'}</strong> has been recorded. Our team will
-                    reach out to you shortly.
+                    <strong>{context || 'Book a Call'}</strong> has been recorded
+                    {bookingId ? (
+                      <>
+                        {' '}
+                        (Ref: <strong>{bookingId}</strong>)
+                      </>
+                    ) : null}
+                    . Our team will reach out to you shortly.
                   </p>
 
                   <div className="enquiry-success__actions">

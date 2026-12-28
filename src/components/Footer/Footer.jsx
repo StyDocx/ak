@@ -57,15 +57,24 @@ export default function Footer({ onNavigate }) {
 
         <div className="editorial-footer__bottom">
           <p className="editorial-footer__copy">{brand.copyright}</p>
-          <button
-            type="button"
-            className="editorial-footer__top-btn"
-            onClick={scrollTop}
-            aria-label="Scroll back to top"
-          >
-            <span>Top</span>
-            <ArrowUp size={14} strokeWidth={1.4} />
-          </button>
+          <div className="editorial-footer__bottom-actions">
+            <button
+              type="button"
+              className="editorial-footer__admin-btn"
+              onClick={() => onNavigate?.('admin')}
+            >
+              Admin
+            </button>
+            <button
+              type="button"
+              className="editorial-footer__top-btn"
+              onClick={scrollTop}
+              aria-label="Scroll back to top"
+            >
+              <span>Top</span>
+              <ArrowUp size={14} strokeWidth={1.4} />
+            </button>
+          </div>
         </div>
       </div>
     </motion.footer>

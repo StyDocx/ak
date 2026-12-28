@@ -12,6 +12,7 @@ import Testimonials from './components/Testimonials/Testimonials';
 import FinalCta from './components/FinalCta/FinalCta';
 import Footer from './components/Footer/Footer';
 import AboutPage from './components/AboutPage/AboutPage';
+import AdminDashboard from './components/Admin/AdminDashboard';
 import EnquiryModal from './components/Modals/EnquiryModal';
 import EventModal from './components/Modals/EventModal';
 import VideoModal from './components/Modals/VideoModal';
@@ -21,7 +22,9 @@ import './App.css';
 function getPageFromPath() {
   if (typeof window === 'undefined') return 'home';
   const path = window.location.pathname.replace(/\/+$/, '');
-  return path === '/about' ? 'about' : 'home';
+  if (path === '/about') return 'about';
+  if (path === '/admin') return 'admin';
+  return 'home';
 }
 
 export default function App() {
@@ -57,14 +60,15 @@ export default function App() {
 
   const navigate = useCallback(
     (page, sectionId = null) => {
-      const targetPath = page === 'about' ? '/about' : '/';
+      const targetPath =
+        page === 'about' ? '/about' : page === 'admin' ? '/admin' : '/';
       if (window.location.pathname !== targetPath) {
         window.history.pushState({}, '', targetPath);
       }
 
-      if (page === 'about') {
-        setCurrentPage('about');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (page === 'about' || page === 'admin') {
+        setCurrentPage(page);
+        window.scrollTo({ top: 0, behavior: 'instant' });
         return;
       }
 
@@ -133,6 +137,14 @@ export default function App() {
         testimonialsList.length
       ).padStart(2, '0')}`
     : '';
+
+  if (currentPage === 'admin') {
+    return (
+      <MotionConfig reducedMotion="user">
+        <AdminDashboard onExitAdmin={() => navigate('home')} />
+      </MotionConfig>
+    );
+  }
 
   return (
     <MotionConfig reducedMotion="user">

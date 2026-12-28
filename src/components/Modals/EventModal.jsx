@@ -1,11 +1,15 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, X } from 'lucide-react';
-import { siteContent } from '../../config/siteContent';
+import { getLiveEventSettings, subscribeAdminStore } from '../../utils/adminStore';
 import './Modals.css';
 
 export default function EventModal({ open, onClose, onRegister }) {
-  const { liveEvent } = siteContent;
+  const [liveEvent, setLiveEvent] = useState(getLiveEventSettings);
+
+  useEffect(() => {
+    return subscribeAdminStore(() => setLiveEvent(getLiveEventSettings()));
+  }, []);
 
   useEffect(() => {
     if (!open) return;

@@ -92,6 +92,25 @@
   color: var(--ink-light-muted);
 }
 
+.editorial-footer__bottom-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.editorial-footer__admin-btn {
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-light-muted);
+  transition: color var(--t-fast);
+}
+
+.editorial-footer__admin-btn:hover {
+  color: var(--color-gold);
+}
+
 .editorial-footer__top-btn {
   display: inline-flex;
   align-items: center;
