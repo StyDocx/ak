@@ -34,6 +34,7 @@ import {
   LEAD_STATUSES,
   addBooking,
   authenticateAdmin,
+  checkAdminSession,
   compressBannerFile,
   deleteBooking,
   exportBookingsCsv,
@@ -41,12 +42,10 @@ import {
   getBookings,
   getHeroMeta,
   getLiveEventSettings,
-  isAdminAuthenticated,
   resetBannersToDefault,
   saveBanners,
   saveHeroMeta,
   saveLiveEventSettings,
-  setAdminPasscode,
   signOutAdmin,
   subscribeAdminStore,
   updateBooking,
@@ -93,7 +92,10 @@ function cleanPhoneForWhatsApp(raw) {
 }
 
 export default function AdminDashboard({ onExitAdmin }) {
-  const [authed, setAuthed] = useState(isAdminAuthenticated);
+  const [authed, setAuthed] = useState(false);
+  const [checkingSession, setCheckingSession] = useState(true);
+  const [serverConfigured, setServerConfigured] = useState(true);
+  const [signingIn, setSigningIn] = useState(false);
   const [passcodeInput, setPasscodeInput] = useState('');
   const [showPasscode, setShowPasscode] = useState(false);
   const [authError, setAuthError] = useState('');
@@ -116,13 +118,23 @@ export default function AdminDashboard({ onExitAdmin }) {
   const [manualModalOpen, setManualModalOpen] = useState(false);
   const [manualForm, setManualForm] = useState(EMPTY_MANUAL_BOOKING);
 
-  // Settings passcode change
-  const [newPasscode, setNewPasscode] = useState('');
-  const [confirmPasscode, setConfirmPasscode] = useState('');
   const [uploadingBannerId, setUploadingBannerId] = useState(null);
 
   const fileInputRefs = useRef({});
   const toastTimerRef = useRef(null);
+
+  useEffect(() => {
+    let mounted = true;
+    checkAdminSession().then(({ authenticated, configured }) => {
+      if (!mounted) return;
+      setAuthed(authenticated);
+      setServerConfigured(configured);
+      setCheckingSession(false);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const showToast = (msg) => {
     setToast(msg);
@@ -195,19 +207,29 @@ export default function AdminDashboard({ onExitAdmin }) {
      HANDLERS
      ======================================================================== */
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    if (authenticateAdmin(passcodeInput)) {
+    if (!passcodeInput.trim()) {
+      setAuthError('Please enter your admin password.');
+      return;
+    }
+    setSigningIn(true);
+    setAuthError('');
+    const result = await authenticateAdmin(passcodeInput);
+    setSigningIn(false);
+
+    if (result.ok) {
       setAuthed(true);
-      setAuthError('');
+      setServerConfigured(true);
       setPasscodeInput('');
     } else {
-      setAuthError('Invalid admin passcode. Please try again.');
+      if (result.configured === false) setServerConfigured(false);
+      setAuthError(result.error);
     }
   };
 
-  const handleSignOut = () => {
-    signOutAdmin();
+  const handleSignOut = async () => {
+    await signOutAdmin();
     setAuthed(false);
     setSelectedLeadId(null);
   };
@@ -339,25 +361,25 @@ export default function AdminDashboard({ onExitAdmin }) {
     showToast('Chennai Live Event details updated live');
   };
 
-  const handleUpdatePasscode = (e) => {
-    e.preventDefault();
-    if (newPasscode.trim().length < 4) {
-      showToast('Passcode must be at least 4 characters');
-      return;
-    }
-    if (newPasscode !== confirmPasscode) {
-      showToast('Passcodes do not match');
-      return;
-    }
-    setAdminPasscode(newPasscode);
-    setNewPasscode('');
-    setConfirmPasscode('');
-    showToast('Admin passcode updated');
-  };
-
   /* ========================================================================
      LOGIN GATE
      ======================================================================== */
+
+  if (checkingSession) {
+    return (
+      <div className="admin-auth">
+        <div className="admin-auth__card">
+          <div className="admin-auth__head">
+            <BrandMark variant="light" compact />
+            <span className="admin-auth__eyebrow">EXECUTIVE ADMIN CONSOLE</span>
+          </div>
+          <div className="admin-auth__body">
+            <p className="admin-auth__sub">Verifying secure admin session...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (!authed) {
     return (
@@ -375,9 +397,17 @@ export default function AdminDashboard({ onExitAdmin }) {
               <strong>AK — The Gamechanger</strong>.
             </p>
 
+            {!serverConfigured && (
+              <div className="admin-auth__notice">
+                <strong>Server setup required:</strong> Add <code>ADMIN_PASSWORD</code> in{' '}
+                <strong>Vercel Project Settings → Environment Variables</strong> (or local{' '}
+                <code>.env.local</code>) and redeploy.
+              </div>
+            )}
+
             <form className="admin-auth__form" onSubmit={handleLogin}>
               <label htmlFor="admin-passcode" className="admin-field-label">
-                Admin Passcode
+                Admin Password
               </label>
               <div className="admin-auth__input-wrap">
                 <Lock size={16} className="admin-auth__lock" />
@@ -389,15 +419,16 @@ export default function AdminDashboard({ onExitAdmin }) {
                     setPasscodeInput(e.target.value);
                     if (authError) setAuthError('');
                   }}
-                  placeholder="Enter admin passcode"
+                  placeholder="Enter server admin password"
                   className="admin-auth__input"
+                  autoComplete="current-password"
                   autoFocus
                 />
                 <button
                   type="button"
                   className="admin-auth__eye"
                   onClick={() => setShowPasscode((v) => !v)}
-                  aria-label={showPasscode ? 'Hide passcode' : 'Show passcode'}
+                  aria-label={showPasscode ? 'Hide password' : 'Show password'}
                 >
                   {showPasscode ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
@@ -405,8 +436,12 @@ export default function AdminDashboard({ onExitAdmin }) {
 
               {authError && <p className="admin-auth__err">{authError}</p>}
 
-              <button type="submit" className="admin-btn admin-btn--gold admin-btn--full">
-                Access Dashboard
+              <button
+                type="submit"
+                className="admin-btn admin-btn--gold admin-btn--full"
+                disabled={signingIn}
+              >
+                {signingIn ? 'Verifying...' : 'Access Dashboard'}
               </button>
             </form>
 
@@ -1296,43 +1331,30 @@ export default function AdminDashboard({ onExitAdmin }) {
                 </button>
               </form>
 
-              {/* Passcode Security */}
-              <form className="admin-panel admin-form-card" onSubmit={handleUpdatePasscode}>
+              {/* Server-Side Security Status */}
+              <div className="admin-panel admin-form-card">
                 <div className="admin-panel__head">
                   <div>
-                    <h2 className="admin-panel__title">Admin Passcode Security</h2>
-                    <p className="admin-panel__sub">Update the sign-in passcode for this browser</p>
+                    <h2 className="admin-panel__title">Server-Side Authentication</h2>
+                    <p className="admin-panel__sub">
+                      Zero hardcoded passwords — verified via Vercel Serverless Function
+                    </p>
                   </div>
                   <Lock size={18} className="admin-gold-icon" />
                 </div>
 
-                <div className="admin-field-row">
-                  <div className="admin-field">
-                    <label className="admin-field-label">New Passcode</label>
-                    <input
-                      type="password"
-                      value={newPasscode}
-                      onChange={(e) => setNewPasscode(e.target.value)}
-                      placeholder="Minimum 4 characters"
-                      className="admin-input"
-                    />
-                  </div>
-                  <div className="admin-field">
-                    <label className="admin-field-label">Confirm Passcode</label>
-                    <input
-                      type="password"
-                      value={confirmPasscode}
-                      onChange={(e) => setConfirmPasscode(e.target.value)}
-                      placeholder="Re-enter passcode"
-                      className="admin-input"
-                    />
-                  </div>
+                <div className="admin-security-info">
+                  <p>
+                    Admin sign-in is validated server-side at <code>/api/admin-auth</code> against
+                    your private <code>ADMIN_PASSWORD</code> environment variable using
+                    constant-time comparison and signed <code>HttpOnly</code> session cookies.
+                  </p>
+                  <p>
+                    To rotate your password at any time, update <code>ADMIN_PASSWORD</code> in{' '}
+                    <strong>Vercel → Project Settings → Environment Variables</strong> and redeploy.
+                  </p>
                 </div>
-
-                <button type="submit" className="admin-btn admin-btn--obsidian">
-                  Update Passcode
-                </button>
-              </form>
+              </div>
             </div>
           )}
         </div>

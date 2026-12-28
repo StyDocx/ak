@@ -5,8 +5,6 @@ const STORAGE_KEYS = {
   banners: 'ak_admin_banners_v1',
   heroMeta: 'ak_admin_hero_meta_v1',
   liveEvent: 'ak_admin_live_event_v1',
-  passcode: 'ak_admin_passcode_v1',
-  session: 'ak_admin_session_v1',
 };
 
 const STORE_EVENT = 'ak-admin-store-updated';
@@ -40,41 +38,64 @@ export function subscribeAdminStore(listener) {
 }
 
 /* ==========================================================================
-   ADMIN AUTH (Passcode Gate)
+   SERVER-SIDE ADMIN AUTH (/api/admin-auth — zero hardcoded client secrets)
    ========================================================================== */
 
-export function getAdminPasscode() {
-  if (typeof window === 'undefined') {
-    return import.meta.env.VITE_ADMIN_PASSCODE || 'AK2027';
+export async function checkAdminSession() {
+  try {
+    const res = await fetch('/api/admin-auth', {
+      method: 'GET',
+      credentials: 'same-origin',
+      headers: { Accept: 'application/json' },
+    });
+    const data = await res.json().catch(() => ({}));
+    return {
+      authenticated: Boolean(data.authenticated),
+      configured: data.configured !== false,
+    };
+  } catch {
+    return { authenticated: false, configured: false };
   }
-  return (
-    window.localStorage.getItem(STORAGE_KEYS.passcode) ||
-    import.meta.env.VITE_ADMIN_PASSCODE ||
-    'AK2027'
-  );
 }
 
-export function setAdminPasscode(nextCode) {
-  if (typeof window === 'undefined') return;
-  window.localStorage.setItem(STORAGE_KEYS.passcode, nextCode.trim());
-}
-
-export function isAdminAuthenticated() {
-  if (typeof window === 'undefined') return false;
-  return window.sessionStorage.getItem(STORAGE_KEYS.session) === 'authenticated';
-}
-
-export function authenticateAdmin(code) {
-  if (code.trim() === getAdminPasscode()) {
-    window.sessionStorage.setItem(STORAGE_KEYS.session, 'authenticated');
-    return true;
+export async function authenticateAdmin(password) {
+  try {
+    const res = await fetch('/api/admin-auth', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({ password }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.authenticated) {
+      return { ok: true, error: '' };
+    }
+    return {
+      ok: false,
+      configured: data.configured !== false,
+      error: data.error || 'Authentication failed. Please try again.',
+    };
+  } catch {
+    return {
+      ok: false,
+      configured: false,
+      error: 'Unable to reach /api/admin-auth. Verify the server is running.',
+    };
   }
-  return false;
 }
 
-export function signOutAdmin() {
-  if (typeof window === 'undefined') return;
-  window.sessionStorage.removeItem(STORAGE_KEYS.session);
+export async function signOutAdmin() {
+  try {
+    await fetch('/api/admin-auth', {
+      method: 'DELETE',
+      credentials: 'same-origin',
+    });
+  } catch {
+    // Ignore network errors during sign-out
+  }
 }
 
 /* ==========================================================================
