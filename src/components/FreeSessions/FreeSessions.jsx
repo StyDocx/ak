@@ -4,8 +4,10 @@ import { ArrowRight, ExternalLink, Play } from 'lucide-react';
 import { siteContent } from '../../config/siteContent';
 import './FreeSessions.css';
 
-export default function FreeSessions({ onOpenEnquiry, onOpenVideo }) {
+export default function FreeSessions({ sectionContent, onOpenEnquiry, onOpenVideo }) {
   const { freeSessions } = siteContent;
+  const headingText = sectionContent?.heading || freeSessions.heading;
+  const ctaText = sectionContent?.ctaLabel || freeSessions.ctaLabel;
   const [activeId, setActiveId] = useState(freeSessions.items[0].id);
 
   const activeSession =
@@ -44,7 +46,7 @@ export default function FreeSessions({ onOpenEnquiry, onOpenVideo }) {
           viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
         >
-          {freeSessions.heading}
+          {headingText}
         </motion.h2>
 
         <div className="free-sessions__row">
@@ -139,7 +141,7 @@ export default function FreeSessions({ onOpenEnquiry, onOpenVideo }) {
             className="free-sessions__cta"
             onClick={() => onOpenEnquiry?.(freeSessions.enquiryContext)}
           >
-            <span>{freeSessions.ctaLabel}</span>
+            <span>{ctaText}</span>
             <ArrowRight size={16} strokeWidth={2.2} className="free-sessions__cta-arrow" />
           </button>
         </motion.div>

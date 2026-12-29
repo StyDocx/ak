@@ -1,15 +1,16 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, X } from 'lucide-react';
-import { getLiveEventSettings, subscribeAdminStore } from '../../utils/adminStore';
+import { fetchSiteSetting, getDefaultLiveEvent } from '../../admin/api';
 import './Modals.css';
 
 export default function EventModal({ open, onClose, onRegister }) {
-  const [liveEvent, setLiveEvent] = useState(getLiveEventSettings);
-
-  useEffect(() => {
-    return subscribeAdminStore(() => setLiveEvent(getLiveEventSettings()));
-  }, []);
+  const { data: liveEvent = getDefaultLiveEvent() } = useQuery({
+    queryKey: ['public-live-event'],
+    queryFn: () => fetchSiteSetting('live_event', getDefaultLiveEvent()),
+    staleTime: 60_000,
+  });
 
   useEffect(() => {
     if (!open) return;
@@ -115,4 +116,3 @@ export default function EventModal({ open, onClose, onRegister }) {
     </AnimatePresence>
   );
 }
-

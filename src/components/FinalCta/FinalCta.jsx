@@ -3,8 +3,11 @@ import { motion } from 'framer-motion';
 import { siteContent } from '../../config/siteContent';
 import './FinalCta.css';
 
-export default function FinalCta({ onOpenEnquiry }) {
+export default function FinalCta({ sectionContent, onOpenEnquiry }) {
   const { finalCta } = siteContent;
+  const headlinePrefix = sectionContent?.headlinePrefix || finalCta.headlinePrefix;
+  const headlineAccent = sectionContent?.headlineAccent || finalCta.headlineAccent;
+  const ctaLabel = sectionContent?.ctaLabel || finalCta.ctaLabel;
 
   return (
     <section id="contact" className="final-cta" aria-label="Final Call to Action">
@@ -16,8 +19,8 @@ export default function FinalCta({ onOpenEnquiry }) {
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         >
-          <span>{finalCta.headlinePrefix}</span>
-          <span className="final-cta__accent">{finalCta.headlineAccent}</span>
+          <span>{headlinePrefix}</span>
+          <span className="final-cta__accent">{headlineAccent}</span>
         </motion.h2>
 
         <motion.button
@@ -29,7 +32,7 @@ export default function FinalCta({ onOpenEnquiry }) {
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
         >
-          {finalCta.ctaLabel}
+          {ctaLabel}
         </motion.button>
       </div>
     </section>

@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, Copy, X } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
 import { siteContent } from '../../config/siteContent';
-import { addBooking } from '../../utils/adminStore';
+import { submitPublicBooking } from '../../admin/api';
 import './Modals.css';
 
 const initialValues = {
@@ -43,11 +44,13 @@ function validateForm(values) {
 }
 
 export default function EnquiryModal({ open, context, onClose }) {
+  const queryClient = useQueryClient();
   const { enquiryForm, brand } = siteContent;
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [bookingId, setBookingId] = useState('');
   const [copied, setCopied] = useState(false);
 
@@ -68,6 +71,7 @@ export default function EnquiryModal({ open, context, onClose }) {
   useEffect(() => {
     if (open) {
       setSubmitted(false);
+      setSubmitError('');
       setErrors({});
       setCopied(false);
     }
@@ -114,28 +118,35 @@ export default function EnquiryModal({ open, context, onClose }) {
     if (Object.keys(errs).length > 0) return;
 
     setSubmitting(true);
+    setSubmitError('');
     try {
-      const saved = addBooking({
+      const saved = await submitPublicBooking({
         ...values,
+        serviceBooked: context || 'Book a Call',
         source: context || 'Book a Call',
       });
-      setBookingId(saved.id);
+      setBookingId(saved.refCode || saved.bookingId);
+      queryClient.invalidateQueries({ queryKey: ['admin-bookings'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-customers'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-notifications'] });
 
       if (enquiryForm.endpoint) {
-        await fetch(enquiryForm.endpoint, {
+        fetch(enquiryForm.endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({
             ...values,
-            bookingId: saved.id,
+            bookingId: saved.refCode || saved.bookingId,
             enquiryContext: context || 'Book a Call',
-            submittedAt: saved.createdAt,
+            submittedAt: new Date().toISOString(),
           }),
-        });
+        }).catch(() => {});
       }
       setSubmitted(true);
-    } catch {
-      setSubmitted(true);
+    } catch (err) {
+      setSubmitError(
+        err?.message || 'Unable to submit your enquiry right now. Please try again.'
+      );
     } finally {
       setSubmitting(false);
     }
@@ -347,6 +358,8 @@ export default function EnquiryModal({ open, context, onClose }) {
                       <span className="enquiry-err">{errors.monthlyTurnover}</span>
                     )}
                   </div>
+
+                  {submitError && <span className="enquiry-err">{submitError}</span>}
 
                   <button type="submit" className="modal-gold-btn" disabled={submitting}>
                     {submitting ? 'Submitting...' : enquiryForm.submitLabel}

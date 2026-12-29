@@ -3,8 +3,10 @@ import { motion } from 'framer-motion';
 import { siteContent } from '../../config/siteContent';
 import './ConsultationBanner.css';
 
-export default function ConsultationBanner({ onOpenEnquiry }) {
+export default function ConsultationBanner({ sectionContent, onOpenEnquiry }) {
   const { consultationBanner } = siteContent;
+  const headline = sectionContent?.headline || consultationBanner.headline;
+  const ctaLabel = sectionContent?.ctaLabel || consultationBanner.ctaLabel;
 
   return (
     <section id="consultation" className="consult-banner" aria-label="Book 1:1 Business Consultation">
@@ -16,7 +18,7 @@ export default function ConsultationBanner({ onOpenEnquiry }) {
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         >
-          {consultationBanner.headline}
+          {headline}
         </motion.h2>
 
         <motion.button
@@ -28,7 +30,7 @@ export default function ConsultationBanner({ onOpenEnquiry }) {
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.7, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
         >
-          {consultationBanner.ctaLabel}
+          {ctaLabel}
         </motion.button>
       </div>
     </section>

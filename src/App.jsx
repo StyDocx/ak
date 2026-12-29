@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { MotionConfig } from 'framer-motion';
 import PageLoader from './components/PageLoader/PageLoader';
 import ScrollProgress from './components/ScrollProgress/ScrollProgress';
@@ -12,41 +13,123 @@ import Testimonials from './components/Testimonials/Testimonials';
 import FinalCta from './components/FinalCta/FinalCta';
 import Footer from './components/Footer/Footer';
 import AboutPage from './components/AboutPage/AboutPage';
-import AdminDashboard from './components/Admin/AdminDashboard';
+import DynamicPage from './components/DynamicPage/DynamicPage';
+const AdminApp = lazy(() => import('./admin/AdminApp'));
 import EnquiryModal from './components/Modals/EnquiryModal';
 import EventModal from './components/Modals/EventModal';
 import VideoModal from './components/Modals/VideoModal';
+import BrandMark from './components/BrandMark/BrandMark';
 import { siteContent } from './config/siteContent';
+import { supabase } from './lib/supabase';
+import {
+  fetchSiteSetting,
+  fetchWebsitePages,
+  fetchWebsiteSections,
+  getDefaultGeneralSettings,
+  getDefaultHomepageSections,
+} from './admin/api';
+import { sanitizeSafeUrl } from './admin/security';
 import './App.css';
 
-function getPageFromPath() {
-  if (typeof window === 'undefined') return 'home';
+function getRouteFromPath() {
+  if (typeof window === 'undefined') return { page: 'home', slug: '' };
   const path = window.location.pathname.replace(/\/+$/, '');
-  if (path === '/about') return 'about';
-  if (path === '/admin') return 'admin';
-  return 'home';
+  if (path === '/about') return { page: 'about', slug: '' };
+  if (path === '/admin') return { page: 'admin', slug: '' };
+  if (path.startsWith('/p/')) {
+    return { page: 'page', slug: path.slice(3) };
+  }
+  return { page: 'home', slug: '' };
 }
 
 export default function App() {
-  const [currentPage, setCurrentPage] = useState(getPageFromPath);
+  const queryClient = useQueryClient();
+  const [route, setRoute] = useState(getRouteFromPath);
   const [pendingSection, setPendingSection] = useState(null);
   const [enquiryModal, setEnquiryModal] = useState({ open: false, context: '' });
   const [eventOpen, setEventOpen] = useState(false);
   const [activeVideo, setActiveVideo] = useState(null);
   const [testimonialIndex, setTestimonialIndex] = useState(null);
 
+  const currentPage = route.page;
   const testimonialsList = siteContent.successStories.videos;
+
+  // Dynamic CMS queries for the public website
+  const { data: generalSettings = getDefaultGeneralSettings() } = useQuery({
+    queryKey: ['public-settings'],
+    queryFn: () => fetchSiteSetting('general_settings', getDefaultGeneralSettings()),
+    staleTime: 60_000,
+    placeholderData: getDefaultGeneralSettings,
+  });
+
+  const { data: websiteSections = getDefaultHomepageSections() } = useQuery({
+    queryKey: ['public-sections'],
+    queryFn: fetchWebsiteSections,
+    staleTime: 60_000,
+    placeholderData: getDefaultHomepageSections,
+  });
+
+  const { data: publishedPages = [] } = useQuery({
+    queryKey: ['public-pages'],
+    queryFn: () => fetchWebsitePages({ publishedOnly: true }),
+    staleTime: 60_000,
+  });
+
+  // Live Supabase Realtime invalidation so CMS edits appear immediately on the public site
+  useEffect(() => {
+    if (!supabase) return undefined;
+    const channel = supabase
+      .channel('ak-public-cms-sync')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'hero_banners' }, () => {
+        queryClient.invalidateQueries({ queryKey: ['public-banners'] });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'website_sections' }, () => {
+        queryClient.invalidateQueries({ queryKey: ['public-sections'] });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'website_pages' }, () => {
+        queryClient.invalidateQueries({ queryKey: ['public-pages'] });
+        queryClient.invalidateQueries({ queryKey: ['public-page'] });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'site_settings' }, () => {
+        queryClient.invalidateQueries({ queryKey: ['public-settings'] });
+        queryClient.invalidateQueries({ queryKey: ['public-live-event'] });
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [queryClient]);
+
+  // Apply dynamic favicon when set in Website Settings (strictly sanitized URL)
+  useEffect(() => {
+    const safeFavicon = sanitizeSafeUrl(generalSettings?.faviconUrl, { allowRelative: true });
+    if (!safeFavicon) return;
+    let link = document.querySelector("link[rel~='icon']");
+    if (!link) {
+      link = document.createElement('link');
+      link.rel = 'icon';
+      document.head.appendChild(link);
+    }
+    link.href = safeFavicon;
+  }, [generalSettings?.faviconUrl]);
+
+  const sectionsMap = useMemo(() => {
+    const map = new Map();
+    (websiteSections || []).forEach((s) => map.set(s.sectionKey, s));
+    return map;
+  }, [websiteSections]);
 
   // Sync with browser Back / Forward buttons
   useEffect(() => {
     const onPopState = () => {
-      setCurrentPage(getPageFromPath());
+      setRoute(getRouteFromPath());
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  // Scroll to section after navigating back to home from /about
+  // Scroll to section after navigating back to home
   useEffect(() => {
     if (currentPage === 'home' && pendingSection) {
       const id = pendingSection;
@@ -59,33 +142,55 @@ export default function App() {
   }, [currentPage, pendingSection]);
 
   const navigate = useCallback(
-    (page, sectionId = null) => {
+    (page, param = null) => {
       const targetPath =
-        page === 'about' ? '/about' : page === 'admin' ? '/admin' : '/';
+        page === 'about'
+          ? '/about'
+          : page === 'admin'
+          ? '/admin'
+          : page === 'page' && param
+          ? `/p/${param}`
+          : '/';
+
       if (window.location.pathname !== targetPath) {
         window.history.pushState({}, '', targetPath);
       }
 
-      if (page === 'about' || page === 'admin') {
-        setCurrentPage(page);
+      if (page === 'about' || page === 'admin' || page === 'page') {
+        setRoute({ page, slug: page === 'page' ? param || '' : '' });
         window.scrollTo({ top: 0, behavior: 'instant' });
         return;
       }
 
       if (currentPage !== 'home') {
-        setPendingSection(sectionId);
-        setCurrentPage('home');
-        if (!sectionId) {
+        setPendingSection(param);
+        setRoute({ page: 'home', slug: '' });
+        if (!param) {
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }
-      } else if (sectionId) {
-        const el = document.getElementById(sectionId);
+      } else if (param) {
+        const el = document.getElementById(param);
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     },
     [currentPage]
+  );
+
+  const handleNavigateUrl = useCallback(
+    (url) => {
+      if (url === '/about') {
+        navigate('about');
+      } else if (url === '/admin') {
+        navigate('admin');
+      } else if (url.startsWith('/p/')) {
+        navigate('page', url.slice(3));
+      } else {
+        navigate('home');
+      }
+    },
+    [navigate]
   );
 
   const openEnquiry = (context = 'Book a Call') => {
@@ -138,13 +243,47 @@ export default function App() {
       ).padStart(2, '0')}`
     : '';
 
+  // Admin panel is always reachable, even during Maintenance Mode
   if (currentPage === 'admin') {
     return (
       <MotionConfig reducedMotion="user">
-        <AdminDashboard onExitAdmin={() => navigate('home')} />
+        <Suspense
+          fallback={
+            <div className="maintenance-screen">
+              <div className="maintenance-screen__card">
+                <BrandMark variant="light" />
+                <p>Loading Admin Console...</p>
+              </div>
+            </div>
+          }
+        >
+          <AdminApp onExitAdmin={() => navigate('home')} />
+        </Suspense>
       </MotionConfig>
     );
   }
+
+  // Public Maintenance Mode screen when toggled in Admin Settings
+  if (generalSettings?.maintenanceMode) {
+    return (
+      <div className="maintenance-screen">
+        <div className="maintenance-screen__card">
+          <BrandMark variant="light" />
+          <h1>Scheduled Website Upgrade</h1>
+          <p>{generalSettings.maintenanceMessage}</p>
+          <button
+            type="button"
+            className="maintenance-screen__admin-link"
+            onClick={() => navigate('admin')}
+          >
+            Admin Login
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const isPublished = (key) => sectionsMap.get(key)?.published !== false;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -155,6 +294,15 @@ export default function App() {
 
         <PageLoader />
         <ScrollProgress />
+
+        {generalSettings?.announcementEnabled && generalSettings?.announcementText && (
+          <div className="announcement-bar" role="region" aria-label="Announcement">
+            <div className="wrap announcement-bar__inner">
+              <span>{generalSettings.announcementText}</span>
+            </div>
+          </div>
+        )}
+
         <Header
           currentPage={currentPage}
           onNavigate={navigate}
@@ -168,28 +316,51 @@ export default function App() {
               onOpenEnquiry={openEnquiry}
               onOpenEventModal={() => setEventOpen(true)}
             />
+          ) : currentPage === 'page' ? (
+            <DynamicPage
+              slug={route.slug}
+              onBackHome={() => navigate('home')}
+              onOpenEnquiry={openEnquiry}
+            />
           ) : (
             <>
               {/* 01 — HERO BANNER */}
-              <Hero
-                onOpenEnquiry={openEnquiry}
-                onOpenEventModal={() => setEventOpen(true)}
-              />
+              {isPublished('hero') && (
+                <Hero
+                  heroContent={sectionsMap.get('hero')?.content}
+                  onOpenEnquiry={openEnquiry}
+                  onOpenEventModal={() => setEventOpen(true)}
+                  onNavigateUrl={handleNavigateUrl}
+                />
+              )}
 
               {/* 02 — TRUST & ABOUT THE FOUNDER */}
-              <TrustFounder onOpenAbout={() => navigate('about')} />
+              {isPublished('trust_metrics') && (
+                <TrustFounder
+                  sectionContent={sectionsMap.get('trust_metrics')?.content}
+                  onOpenAbout={() => navigate('about')}
+                />
+              )}
 
               {/* 03 — FREE BUSINESS GROWTH SESSIONS */}
-              <FreeSessions
-                onOpenEnquiry={openEnquiry}
-                onOpenVideo={(video) => {
-                  setTestimonialIndex(null);
-                  setActiveVideo(video);
-                }}
-              />
+              {isPublished('free_sessions') && (
+                <FreeSessions
+                  sectionContent={sectionsMap.get('free_sessions')?.content}
+                  onOpenEnquiry={openEnquiry}
+                  onOpenVideo={(video) => {
+                    setTestimonialIndex(null);
+                    setActiveVideo(video);
+                  }}
+                />
+              )}
 
               {/* 04 — BOOK YOUR 1:1 BUSINESS CONSULTATION */}
-              <ConsultationBanner onOpenEnquiry={openEnquiry} />
+              {isPublished('consultation_banner') && (
+                <ConsultationBanner
+                  sectionContent={sectionsMap.get('consultation_banner')?.content}
+                  onOpenEnquiry={openEnquiry}
+                />
+              )}
 
               {/* 05 — OUR PROGRAMMES */}
               <Programmes onOpenEnquiry={openEnquiry} />
@@ -198,14 +369,22 @@ export default function App() {
               <Testimonials onOpenTestimonial={openTestimonial} />
 
               {/* 07 — FINAL CTA */}
-              <FinalCta onOpenEnquiry={openEnquiry} />
+              {isPublished('final_cta') && (
+                <FinalCta
+                  sectionContent={sectionsMap.get('final_cta')?.content}
+                  onOpenEnquiry={openEnquiry}
+                />
+              )}
             </>
           )}
         </main>
 
-        <Footer onNavigate={navigate} />
+        <Footer
+          generalSettings={generalSettings}
+          publishedPages={publishedPages}
+          onNavigate={navigate}
+        />
 
-        {/* Interactive Conversion & Info Modals */}
         <EnquiryModal
           open={enquiryModal.open}
           context={enquiryModal.context}

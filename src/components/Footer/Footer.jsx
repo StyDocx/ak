@@ -5,8 +5,15 @@ import BrandMark from '../BrandMark/BrandMark';
 import { siteContent } from '../../config/siteContent';
 import './Footer.css';
 
-export default function Footer({ onNavigate }) {
+export default function Footer({ generalSettings, publishedPages = [], onNavigate }) {
   const { brand, navigation } = siteContent;
+
+  const tagline = generalSettings?.footerTagline || brand.tagline;
+  const vision = generalSettings?.footerVision || brand.vision;
+  const copyright = generalSettings?.copyright || brand.copyright;
+  const contactEmail = generalSettings?.contactEmail || '';
+  const contactPhone = generalSettings?.contactPhone || '';
+  const businessAddress = generalSettings?.businessAddress || '';
 
   const scrollTo = (event, href) => {
     event.preventDefault();
@@ -33,8 +40,13 @@ export default function Footer({ onNavigate }) {
         <div className="editorial-footer__top">
           <div className="editorial-footer__brand">
             <BrandMark variant="light" />
-            <p className="editorial-footer__tagline">{brand.tagline}</p>
-            <p className="editorial-footer__vision">{brand.vision}</p>
+            <p className="editorial-footer__tagline">{tagline}</p>
+            <p className="editorial-footer__vision">{vision}</p>
+            {(contactEmail || contactPhone || businessAddress) && (
+              <p className="editorial-footer__vision" style={{ marginTop: 8, opacity: 0.85 }}>
+                {[contactPhone, contactEmail, businessAddress].filter(Boolean).join(' · ')}
+              </p>
+            )}
           </div>
 
           <nav className="editorial-footer__nav" aria-label="Footer Navigation">
@@ -50,13 +62,26 @@ export default function Footer({ onNavigate }) {
                   </a>
                 </li>
               ))}
+              {publishedPages.slice(0, 4).map((page) => (
+                <li key={page.id}>
+                  <a
+                    href={`/p/${page.slug}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate?.('page', page.slug);
+                    }}
+                    className="editorial-footer__link"
+                  >
+                    {page.title}
+                  </a>
+                </li>
+              ))}
             </ul>
-
           </nav>
         </div>
 
         <div className="editorial-footer__bottom">
-          <p className="editorial-footer__copy">{brand.copyright}</p>
+          <p className="editorial-footer__copy">{copyright}</p>
           <div className="editorial-footer__bottom-actions">
             <button
               type="button"

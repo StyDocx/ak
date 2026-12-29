@@ -4,19 +4,29 @@ import { ArrowRight } from 'lucide-react';
 import { siteContent } from '../../config/siteContent';
 import './TrustFounder.css';
 
+function parseMetricValue(rawVal, rawSuffix = '') {
+  if (typeof rawVal === 'number') return { num: rawVal, suffix: rawSuffix };
+  const match = String(rawVal || '').match(/^(\d+)(.*)$/);
+  if (match) {
+    return { num: Number(match[1]), suffix: match[2] || rawSuffix };
+  }
+  return { num: null, raw: String(rawVal || ''), suffix: rawSuffix };
+}
+
 function MetricCounter({ value, suffix, label, active }) {
+  const parsed = parseMetricValue(value, suffix);
   const [count, setCount] = useState(0);
 
   useEffect(() => {
-    if (!active) return;
+    if (!active || parsed.num === null) return undefined;
 
     const reduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (reduced) {
-      setCount(value);
-      return;
+      setCount(parsed.num);
+      return undefined;
     }
 
     let raf;
@@ -26,37 +36,52 @@ function MetricCounter({ value, suffix, label, active }) {
     const tick = (now) => {
       const progress = Math.min((now - start) / duration, 1);
       const eased = 1 - Math.pow(1 - progress, 3);
-      setCount(Math.round(value * eased));
+      setCount(Math.round(parsed.num * eased));
       if (progress < 1) {
         raf = requestAnimationFrame(tick);
       } else {
-        setCount(value);
+        setCount(parsed.num);
       }
     };
 
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [active, value]);
+  }, [active, parsed.num]);
 
   return (
     <div className="trust-strip__metric">
-      <div className="trust-strip__value" aria-label={`${value}${suffix}`}>
-        <span>{count}</span>
-        <span>{suffix}</span>
+      <div
+        className="trust-strip__value"
+        aria-label={parsed.num !== null ? `${parsed.num}${parsed.suffix}` : parsed.raw}
+      >
+        {parsed.num !== null ? (
+          <>
+            <span>{count}</span>
+            <span>{parsed.suffix}</span>
+          </>
+        ) : (
+          <span>{parsed.raw}</span>
+        )}
       </div>
       <p className="trust-strip__label">{label}</p>
     </div>
   );
 }
 
-export default function TrustFounder({ onOpenAbout }) {
+export default function TrustFounder({ sectionContent, onOpenAbout }) {
   const sectionRef = useRef(null);
   const [inView, setInView] = useState(false);
   const { trustMetrics, about } = siteContent;
 
+  const metrics =
+    Array.isArray(sectionContent?.metrics) && sectionContent.metrics.length > 0
+      ? sectionContent.metrics
+      : trustMetrics;
+  const buttonLabel = sectionContent?.buttonLabel || about.buttonLabel;
+
   useEffect(() => {
     const el = sectionRef.current;
-    if (!el) return;
+    if (!el) return undefined;
     const obs = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {
@@ -71,12 +96,17 @@ export default function TrustFounder({ onOpenAbout }) {
   }, []);
 
   return (
-    <section id="about" ref={sectionRef} className="trust-strip" aria-label="Trust and About the Founder">
+    <section
+      id="about"
+      ref={sectionRef}
+      className="trust-strip"
+      aria-label="Trust and About the Founder"
+    >
       <div className="wrap trust-strip__grid">
         <div className="trust-strip__metrics" role="list">
-          {trustMetrics.map((item, idx) => (
+          {metrics.map((item, idx) => (
             <motion.div
-              key={item.id}
+              key={item.id || idx}
               className="trust-strip__cell"
               role="listitem"
               initial={{ opacity: 0, y: 26 }}
@@ -90,7 +120,7 @@ export default function TrustFounder({ onOpenAbout }) {
             >
               <MetricCounter
                 value={item.value}
-                suffix={item.suffix}
+                suffix={item.suffix || ''}
                 label={item.label}
                 active={inView}
               />
@@ -115,12 +145,8 @@ export default function TrustFounder({ onOpenAbout }) {
             />
           </div>
 
-          <button
-            type="button"
-            className="trust-strip__about-btn"
-            onClick={onOpenAbout}
-          >
-            <span>{about.buttonLabel}</span>
+          <button type="button" className="trust-strip__about-btn" onClick={onOpenAbout}>
+            <span>{buttonLabel}</span>
             <ArrowRight size={15} strokeWidth={2} className="trust-strip__btn-arrow" />
           </button>
         </motion.div>
@@ -128,4 +154,3 @@ export default function TrustFounder({ onOpenAbout }) {
     </section>
   );
 }
-

@@ -1,12 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import {
-  getBanners,
+  fetchBanners,
   getDefaultBanners,
-  getHeroMeta,
-  subscribeAdminStore,
-} from '../../utils/adminStore';
+  getDefaultHeroMeta,
+} from '../../admin/api';
+import { sanitizeSafeUrl } from '../../admin/security';
 import './Hero.css';
 
 const SLIDE_DURATION_MS = 5500;
@@ -39,20 +40,31 @@ const slideVariants = {
   }),
 };
 
-export default function Hero({ onOpenEnquiry, onOpenEventModal }) {
-  const [heroMeta, setHeroMeta] = useState(getHeroMeta);
-  const [slides, setSlides] = useState(() => {
-    const active = getBanners().filter((b) => b.active !== false);
-    return active.length > 0 ? active : getDefaultBanners();
+export default function Hero({
+  heroContent,
+  onOpenEnquiry,
+  onOpenEventModal,
+  onNavigateUrl,
+}) {
+  const heroMeta = { ...getDefaultHeroMeta(), ...(heroContent || {}) };
+
+  const { data: slides = getDefaultBanners() } = useQuery({
+    queryKey: ['public-banners'],
+    queryFn: () => fetchBanners({ activeOnly: true }),
+    staleTime: 30_000,
+    placeholderData: getDefaultBanners,
   });
 
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth <= 768 : false
+  );
+
   useEffect(() => {
-    const refresh = () => {
-      setHeroMeta(getHeroMeta());
-      const active = getBanners().filter((b) => b.active !== false);
-      setSlides(active.length > 0 ? active : getDefaultBanners());
-    };
-    return subscribeAdminStore(refresh);
+    const mq = window.matchMedia('(max-width: 768px)');
+    const onChange = (e) => setIsMobile(e.matches);
+    setIsMobile(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
   }, []);
 
   const heroRef = useRef(null);
@@ -68,34 +80,50 @@ export default function Hero({ onOpenEnquiry, onOpenEventModal }) {
 
   const [[activeIndex, direction], setSlideState] = useState([0, 1]);
 
-  const safeIndex = slides.length > 0 ? activeIndex % slides.length : 0;
-  const activeSlide = slides[safeIndex] || slides[0];
+  const effectiveSlides = slides.length > 0 ? slides : getDefaultBanners();
+  const safeIndex = activeIndex % effectiveSlides.length;
+  const activeSlide = effectiveSlides[safeIndex] || effectiveSlides[0];
+  const activeImageSrc =
+    isMobile && activeSlide.mobileImageSrc
+      ? activeSlide.mobileImageSrc
+      : activeSlide.imageSrc;
 
   const goNext = useCallback(() => {
-    setSlideState(([prev]) => [(prev + 1) % slides.length, 1]);
-  }, [slides.length]);
+    setSlideState(([prev]) => [(prev + 1) % effectiveSlides.length, 1]);
+  }, [effectiveSlides.length]);
 
   const goPrev = useCallback(() => {
-    setSlideState(([prev]) => [prev === 0 ? slides.length - 1 : prev - 1, -1]);
-  }, [slides.length]);
+    setSlideState(([prev]) => [
+      prev === 0 ? effectiveSlides.length - 1 : prev - 1,
+      -1,
+    ]);
+  }, [effectiveSlides.length]);
 
   const goToSlide = (targetIdx) => {
-    if (targetIdx === activeIndex) return;
-    setSlideState([targetIdx, targetIdx > activeIndex ? 1 : -1]);
+    if (targetIdx === safeIndex) return;
+    setSlideState([targetIdx, targetIdx > safeIndex ? 1 : -1]);
   };
 
-  // Continuous automatic carousel cycle
   useEffect(() => {
-    if (slides.length <= 1) return;
+    if (effectiveSlides.length <= 1) return undefined;
     const timer = window.setInterval(goNext, SLIDE_DURATION_MS);
     return () => window.clearInterval(timer);
-  }, [goNext, slides.length, activeIndex]);
+  }, [goNext, effectiveSlides.length, safeIndex]);
 
   const handleSlideAction = (slide) => {
-    if (slide.actionType === 'event-modal') {
+    if (slide.actionType === 'event' || slide.actionType === 'event-modal') {
       onOpenEventModal?.();
-    } else if (slide.actionType === 'external-link' && slide.externalUrl) {
-      window.open(slide.externalUrl, '_blank', 'noopener,noreferrer');
+    } else if (
+      (slide.actionType === 'external' || slide.actionType === 'external-link') &&
+      slide.externalUrl
+    ) {
+      const safeUrl = sanitizeSafeUrl(slide.externalUrl, { allowRelative: true });
+      if (!safeUrl) return;
+      if (safeUrl.startsWith('/') && onNavigateUrl) {
+        onNavigateUrl(safeUrl);
+      } else {
+        window.open(safeUrl, '_blank', 'noopener,noreferrer');
+      }
     } else {
       onOpenEnquiry?.(slide.enquiryContext || slide.title);
     }
@@ -108,7 +136,6 @@ export default function Hero({ onOpenEnquiry, onOpenEventModal }) {
       className="hero"
       aria-label="Featured Banners and Hero Carousel"
     >
-      {/* Full-Bleed Animated Background Poster Carousel (1 poster at a time) */}
       <motion.div
         className="hero__backdrop"
         style={{ y: backdropY }}
@@ -124,7 +151,7 @@ export default function Hero({ onOpenEnquiry, onOpenEventModal }) {
             transition={{ duration: 0.9, ease: easeCinema }}
           >
             <img
-              src={activeSlide.imageSrc}
+              src={activeImageSrc}
               alt=""
               className="hero__ambient-img"
               loading="eager"
@@ -145,8 +172,8 @@ export default function Hero({ onOpenEnquiry, onOpenEventModal }) {
               className="hero__slide-layer"
             >
               <img
-                src={activeSlide.imageSrc}
-                alt={activeSlide.imageAlt}
+                src={activeImageSrc}
+                alt={activeSlide.imageAlt || activeSlide.title}
                 className="hero__slide-img"
                 loading="eager"
                 decoding="async"
@@ -155,17 +182,14 @@ export default function Hero({ onOpenEnquiry, onOpenEventModal }) {
           </AnimatePresence>
         </div>
 
-        {/* Soft Top & Bottom Vignettes so Typography & Controls Stay Razor-Sharp */}
         <div className="hero__vignette-top" />
         <div className="hero__vignette-bottom" />
       </motion.div>
 
-      {/* Interactive Overlay Content */}
       <motion.div
         className="hero__overlay"
         style={{ opacity: overlayOpacity, y: overlayY }}
       >
-        {/* Top Editorial Headline Bar */}
         <motion.div
           className="wrap hero__top-bar"
           initial={{ opacity: 0, y: -12 }}
@@ -179,7 +203,6 @@ export default function Hero({ onOpenEnquiry, onOpenEventModal }) {
           <p className="hero__tagline">{heroMeta.tagline}</p>
         </motion.div>
 
-        {/* Clickable Middle Poster Area + Side Carousel Arrows */}
         <div className="hero__middle">
           <button
             type="button"
@@ -207,7 +230,6 @@ export default function Hero({ onOpenEnquiry, onOpenEventModal }) {
           </button>
         </div>
 
-        {/* Bottom Dock: CTAs + Live Animated Carousel Progress Indicators */}
         <div className="wrap hero__bottom-dock">
           <div className="hero__actions">
             <button
@@ -228,9 +250,8 @@ export default function Hero({ onOpenEnquiry, onOpenEventModal }) {
             </button>
           </div>
 
-          {/* Minimal Circular Slide Dots */}
           <div className="hero__dots" role="tablist" aria-label="Featured banners">
-            {slides.map((slide, idx) => {
+            {effectiveSlides.map((slide, idx) => {
               const isActive = idx === safeIndex;
               return (
                 <button
