@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   LogOut,
@@ -6,7 +6,11 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import BrandMark from '../components/BrandMark/BrandMark';
-import { signInWithGoogle, signOutAdmin } from './api';
+import {
+  logUnauthorizedAccessAttempt,
+  signInWithGoogle,
+  signOutAdmin,
+} from './api';
 
 function GoogleEmblem() {
   return (
@@ -42,6 +46,14 @@ export default function AdminAuthGate({
 }) {
   const [redirecting, setRedirecting] = useState(false);
   const [serverError, setServerError] = useState('');
+  const loggedUnauthorizedRef = useRef('');
+
+  useEffect(() => {
+    if (!checking && user && !profile && loggedUnauthorizedRef.current !== user.id) {
+      loggedUnauthorizedRef.current = user.id;
+      logUnauthorizedAccessAttempt();
+    }
+  }, [checking, user, profile]);
 
   const handleGoogleLogin = async () => {
     setServerError('');

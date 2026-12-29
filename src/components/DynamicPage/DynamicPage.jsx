@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { fetchPublishedPageBySlug } from '../../admin/api';
+import { sanitizeSafeUrl } from '../../admin/security';
 import './DynamicPage.css';
 
 export default function DynamicPage({ slug, onBackHome, onOpenEnquiry }) {
@@ -78,9 +79,12 @@ export default function DynamicPage({ slug, onBackHome, onOpenEnquiry }) {
       </div>
 
       <div className="wrap dyn-page__container dyn-page__body-wrap">
-        {page.hero_image && (
+        {sanitizeSafeUrl(page.hero_image, { allowRelative: true }) && (
           <div className="dyn-page__cover">
-            <img src={page.hero_image} alt={page.title} />
+            <img
+              src={sanitizeSafeUrl(page.hero_image, { allowRelative: true })}
+              alt={page.title}
+            />
           </div>
         )}
 

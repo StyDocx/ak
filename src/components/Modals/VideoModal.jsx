@@ -8,6 +8,7 @@ import {
   Play,
   X,
 } from 'lucide-react';
+import { sanitizeSafeUrl, sanitizeYouTubeId } from '../../admin/security';
 import './Modals.css';
 
 export default function VideoModal({
@@ -34,8 +35,11 @@ export default function VideoModal({
     };
   }, [video, onClose, onPrev, onNext]);
 
-  const isLocalVideo = Boolean(video?.videoSrc);
-  const isYouTubeEmbed = Boolean(video?.youtubeId);
+  const safeVideoSrc = sanitizeSafeUrl(video?.videoSrc, { allowRelative: true });
+  const safeYouTubeId = sanitizeYouTubeId(video?.youtubeId);
+  const safeYouTubeUrl = sanitizeSafeUrl(video?.youtubeUrl, { allowRelative: false });
+  const isLocalVideo = Boolean(safeVideoSrc);
+  const isYouTubeEmbed = Boolean(safeYouTubeId);
   const isPortrait = video?.orientation === 'portrait';
 
   return (
@@ -93,8 +97,8 @@ export default function VideoModal({
                   }`}
                 >
                   <video
-                    key={video.videoSrc}
-                    src={video.videoSrc}
+                    key={safeVideoSrc}
+                    src={safeVideoSrc}
                     className="video-modal__native-player"
                     controls
                     autoPlay
@@ -104,17 +108,18 @@ export default function VideoModal({
               ) : isYouTubeEmbed ? (
                 <div className="video-modal__native-wrap video-modal__native-wrap--landscape">
                   <iframe
-                    key={video.youtubeId}
-                    src={`https://www.youtube.com/embed/${video.youtubeId}?autoplay=1&rel=0`}
+                    key={safeYouTubeId}
+                    src={`https://www.youtube-nocookie.com/embed/${safeYouTubeId}?autoplay=1&rel=0`}
                     title={video.title}
                     className="video-modal__iframe"
+                    referrerPolicy="strict-origin-when-cross-origin"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowFullScreen
                   />
                 </div>
               ) : (
                 <a
-                  href={video.youtubeUrl}
+                  href={safeYouTubeUrl || '#'}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="video-modal__stage"
@@ -164,9 +169,9 @@ export default function VideoModal({
                 )}
 
                 <div className="video-modal__actions-inline">
-                  {!isLocalVideo && video.youtubeUrl && (
+                  {!isLocalVideo && safeYouTubeUrl && (
                     <a
-                      href={video.youtubeUrl}
+                      href={safeYouTubeUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="modal-obsidian-btn"

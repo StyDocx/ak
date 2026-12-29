@@ -53,6 +53,28 @@ export function sanitizeCsvCell(value) {
     : str;
 }
 
+export const ALLOWED_STORAGE_BUCKETS = ['banners', 'media'];
+export const ALLOWED_STORAGE_FOLDERS = [
+  'banners',
+  'desktop',
+  'mobile',
+  'homepage',
+  'pages',
+  'events',
+  'general',
+];
+
+export function sanitizeStorageTarget(bucket = 'media', folder = 'general') {
+  const safeBucket = ALLOWED_STORAGE_BUCKETS.includes(bucket) ? bucket : 'media';
+  const safeFolder = ALLOWED_STORAGE_FOLDERS.includes(folder) ? folder : 'general';
+  return { bucket: safeBucket, folder: safeFolder };
+}
+
+export function sanitizeYouTubeId(id) {
+  const val = String(id || '').trim();
+  return /^[a-zA-Z0-9_-]{11}$/.test(val) ? val : '';
+}
+
 /**
  * Inspects actual file magic bytes so renamed scripts/HTML/executables
  * cannot bypass extension + MIME checks.

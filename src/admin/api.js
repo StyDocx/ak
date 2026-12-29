@@ -3,6 +3,7 @@ import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import {
   sanitizeCsvCell,
   sanitizeSafeUrl,
+  sanitizeStorageTarget,
   validateImageMagicBytes,
 } from './security';
 
@@ -209,6 +210,15 @@ export async function signOutAdmin() {
     // Ignore
   }
   await supabase.auth.signOut();
+}
+
+export async function logUnauthorizedAccessAttempt() {
+  if (!supabase) return;
+  try {
+    await supabase.rpc('log_unauthorized_admin_attempt');
+  } catch {
+    // Non-blocking security telemetry
+  }
 }
 
 export function subscribeAuthState(callback) {
@@ -681,6 +691,7 @@ export async function uploadValidatedImage(file, { bucket = 'media', folder = 'g
   validateImageFile(file);
   await validateImageMagicBytes(file);
 
+  const target = sanitizeStorageTarget(bucket, folder);
   const dims = await readImageDimensions(file);
   const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
   const safeBase = file.name
@@ -689,10 +700,10 @@ export async function uploadValidatedImage(file, { bucket = 'media', folder = 'g
     .replace(/[^a-z0-9-_]+/g, '-')
     .slice(0, 40);
   const uniqueName = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${safeBase || 'image'}.${ext}`;
-  const storagePath = `${folder}/${uniqueName}`;
+  const storagePath = `${target.folder}/${uniqueName}`;
 
   const { error: uploadErr } = await supabase.storage
-    .from(bucket)
+    .from(target.bucket)
     .upload(storagePath, file, {
       contentType: file.type,
       cacheControl: '3600',
@@ -701,7 +712,7 @@ export async function uploadValidatedImage(file, { bucket = 'media', folder = 'g
 
   if (uploadErr) throw new Error(uploadErr.message);
 
-  const { data: urlData } = supabase.storage.from(bucket).getPublicUrl(storagePath);
+  const { data: urlData } = supabase.storage.from(target.bucket).getPublicUrl(storagePath);
   const publicUrl = urlData.publicUrl;
 
   const {
@@ -712,9 +723,9 @@ export async function uploadValidatedImage(file, { bucket = 'media', folder = 'g
     .from('media_assets')
     .insert({
       file_name: file.name,
-      storage_path: `${bucket}/${storagePath}`,
+      storage_path: `${target.bucket}/${storagePath}`,
       public_url: publicUrl,
-      folder,
+      folder: target.folder,
       mime_type: file.type,
       file_size: file.size,
       width: dims.width,
@@ -729,7 +740,7 @@ export async function uploadValidatedImage(file, { bucket = 'media', folder = 'g
     action: 'media.uploaded',
     entityType: 'media_asset',
     entityId: assetRow?.id || storagePath,
-    newValue: { file_name: file.name, folder, size: file.size, public_url: publicUrl },
+    newValue: { file_name: file.name, folder: target.folder, size: file.size, public_url: publicUrl },
   });
 
   return { publicUrl, asset: assetRow };

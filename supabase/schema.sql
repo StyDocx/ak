@@ -1062,11 +1062,82 @@ begin
 end;
 $$;
 
--- 8. Explicit least-privilege schema, table & RPC grants (RLS enforces row/role checks on top)
+-- 8. Restrict media_assets metadata & site_settings public keys
+drop policy if exists "Public can read media metadata" on public.media_assets;
+create policy "Public can read media metadata"
+  on public.media_assets
+  for select
+  to authenticated
+  using (public.is_admin());
+
+drop policy if exists "Public can read site_settings" on public.site_settings;
+create policy "Public can read site_settings"
+  on public.site_settings
+  for select
+  to anon, authenticated
+  using (
+    public.is_admin()
+    or key in ('general_settings', 'live_event')
+  );
+
+-- 9. Unauthorized Admin Access Telemetry (rate-limited: 1 entry per user per 5 mins)
+create or replace function public.log_unauthorized_admin_attempt()
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_email text := lower(coalesce(auth.jwt() ->> 'email', ''));
+  v_recent integer := 0;
+begin
+  if v_uid is null or v_email = '' then
+    return;
+  end if;
+  if public.is_admin() then
+    return;
+  end if;
+
+  select count(*) into v_recent
+  from public.audit_logs
+  where action = 'auth.unauthorized_admin_attempt'
+    and admin_user_id = v_uid
+    and created_at >= now() - interval '5 minutes';
+
+  if v_recent > 0 then
+    return;
+  end if;
+
+  insert into public.audit_logs (
+    admin_user_id, admin_email, action, entity_type, entity_id, new_value
+  )
+  values (
+    v_uid,
+    v_email,
+    'auth.unauthorized_admin_attempt',
+    'admin_auth',
+    v_email,
+    jsonb_build_object('outcome', 'denied')
+  );
+
+  insert into public.admin_notifications (type, title, message, entity_type, entity_id)
+  values (
+    'error',
+    'Unauthorized Admin Access Attempt',
+    'Non-admin account (' || v_email || ') attempted to access /admin and was blocked.',
+    'admin_auth',
+    v_email
+  );
+end;
+$$;
+
+-- 10. Explicit least-privilege schema, table & RPC grants (RLS enforces row/role checks on top)
 grant usage on schema public to anon, authenticated;
 
 -- Public (anon) read-only access to public CMS tables + restricted booking insert
-grant select on public.hero_banners, public.website_sections, public.website_pages, public.media_assets, public.site_settings to anon;
+revoke select on public.media_assets from anon;
+grant select on public.hero_banners, public.website_sections, public.website_pages, public.site_settings to anon;
 grant insert on public.bookings to anon;
 
 -- Authenticated role grants (strictly gated by PostgreSQL RLS policies per RBAC role)
@@ -1087,3 +1158,6 @@ grant execute on function public.submit_public_booking to anon, authenticated;
 
 revoke all on function public.transition_booking_status from public;
 grant execute on function public.transition_booking_status to authenticated;
+
+revoke all on function public.log_unauthorized_admin_attempt from public;
+grant execute on function public.log_unauthorized_admin_attempt to authenticated;
