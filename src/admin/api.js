@@ -183,6 +183,11 @@ export async function getAdminSession() {
 
 export async function signInWithGoogle() {
   if (!supabase) throw new Error('Supabase is not configured.');
+  try {
+    window.sessionStorage.setItem('ak_oauth_return', '/admin');
+  } catch {
+    // Ignore storage restriction
+  }
   const redirectTo = `${window.location.origin}/admin`;
   const { error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
@@ -198,6 +203,11 @@ export async function signInWithGoogle() {
 
 export async function signOutAdmin() {
   if (!supabase) return;
+  try {
+    window.sessionStorage.removeItem('ak_oauth_return');
+  } catch {
+    // Ignore
+  }
   await supabase.auth.signOut();
 }
 
@@ -205,13 +215,15 @@ export function subscribeAuthState(callback) {
   if (!supabase) return () => {};
   const {
     data: { subscription },
-  } = supabase.auth.onAuthStateChange((event) => {
+  } = supabase.auth.onAuthStateChange((event, session) => {
     if (
+      event === 'INITIAL_SESSION' ||
       event === 'SIGNED_IN' ||
       event === 'SIGNED_OUT' ||
-      event === 'TOKEN_REFRESHED'
+      event === 'TOKEN_REFRESHED' ||
+      event === 'USER_UPDATED'
     ) {
-      window.setTimeout(() => callback(event), 0);
+      window.setTimeout(() => callback(event, session), 0);
     }
   });
   return () => subscription.unsubscribe();

@@ -39,6 +39,19 @@ function getRouteFromPath() {
   if (path.startsWith('/p/')) {
     return { page: 'page', slug: path.slice(3) };
   }
+  // If Supabase OAuth redirected back to Site URL "/" instead of "/admin", resume into /admin
+  const hasOAuthCallback =
+    window.location.search.includes('code=') ||
+    window.location.hash.includes('access_token=');
+  let wantsAdmin = false;
+  try {
+    wantsAdmin = window.sessionStorage.getItem('ak_oauth_return') === '/admin';
+  } catch {
+    wantsAdmin = false;
+  }
+  if (hasOAuthCallback || wantsAdmin) {
+    return { page: 'admin', slug: '' };
+  }
   return { page: 'home', slug: '' };
 }
 

@@ -836,20 +836,20 @@ grant execute on function public.transition_booking_status to authenticated;
 --   8. Strict RPC execute grants (revoke public)
 -- ============================================================================
 
--- 1. Verify caller has a confirmed email in auth.users before granting admin role
+-- 1. Verify authenticated caller with a valid JWT email before granting admin role
 create or replace function public.current_admin_role()
 returns text
 language sql
 security definer
 stable
-set search_path = public, auth
+set search_path = public
 as $$
   select a.role
   from public.admin_users a
-  join auth.users u on u.id = auth.uid()
-  where a.is_active = true
-    and u.email_confirmed_at is not null
-    and lower(a.email) = lower(coalesce(u.email, ''))
+  where auth.uid() is not null
+    and a.is_active = true
+    and coalesce((auth.jwt() ->> 'email_verified')::boolean, true) = true
+    and lower(a.email) = lower(coalesce(auth.jwt() ->> 'email', ''))
   limit 1;
 $$;
 

@@ -120,13 +120,46 @@ export default function AdminApp({ onExitAdmin }) {
   const refreshSession = useCallback(async () => {
     const res = await getAdminSession();
     setAuth({ checking: false, ...res });
+    if (res.user && typeof window !== 'undefined') {
+      try {
+        window.sessionStorage.removeItem('ak_oauth_return');
+      } catch {
+        // Ignore
+      }
+      // Clean OAuth ?code= or #access_token= from URL once session is established
+      if (
+        window.location.search.includes('code=') ||
+        window.location.hash.includes('access_token=')
+      ) {
+        window.history.replaceState({}, '', '/admin');
+      }
+    }
   }, []);
 
   useEffect(() => {
-    refreshSession();
+    const hasOAuthParams =
+      typeof window !== 'undefined' &&
+      (window.location.search.includes('code=') ||
+        window.location.hash.includes('access_token='));
+
     const unsub = subscribeAuthState(() => {
       refreshSession();
     });
+
+    // If not actively exchanging an OAuth callback code, check immediately;
+    // otherwise let Supabase finish the exchange (with a safety fallback timeout)
+    if (!hasOAuthParams) {
+      refreshSession();
+    } else {
+      const fallback = window.setTimeout(() => {
+        refreshSession();
+      }, 1500);
+      return () => {
+        window.clearTimeout(fallback);
+        unsub();
+      };
+    }
+
     return unsub;
   }, [refreshSession]);
 
