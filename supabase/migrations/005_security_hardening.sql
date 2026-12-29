@@ -237,7 +237,26 @@ begin
 end;
 $$;
 
--- 8. Explicit least-privilege RPC grants
+-- 8. Explicit least-privilege schema, table & RPC grants (RLS enforces row/role checks on top)
+grant usage on schema public to anon, authenticated;
+
+-- Public (anon) read-only access to public CMS tables + restricted booking insert
+grant select on public.hero_banners, public.website_sections, public.website_pages, public.media_assets, public.site_settings to anon;
+grant insert on public.bookings to anon;
+
+-- Authenticated role grants (strictly gated by PostgreSQL RLS policies per RBAC role)
+grant select on public.admin_roles to authenticated;
+grant select, insert, update, delete on public.admin_users to authenticated;
+grant select, insert, update, delete on public.customers, public.bookings, public.hero_banners, public.website_sections, public.website_pages, public.media_assets, public.site_settings to authenticated;
+grant select, insert on public.booking_status_history to authenticated;
+grant select, insert, update on public.admin_notifications to authenticated;
+-- Immutable audit_logs: intentionally NO update/delete grant at privilege level
+grant select, insert on public.audit_logs to authenticated;
+
+grant execute on function public.current_admin_role() to anon, authenticated;
+grant execute on function public.has_admin_role(text[]) to anon, authenticated;
+grant execute on function public.is_admin() to anon, authenticated;
+
 revoke all on function public.submit_public_booking from public;
 grant execute on function public.submit_public_booking to anon, authenticated;
 

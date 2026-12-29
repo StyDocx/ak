@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   ArrowLeft,
   LogOut,
-  RefreshCw,
   ShieldAlert,
   ShieldCheck,
 } from 'lucide-react';
@@ -71,55 +70,36 @@ export default function AdminAuthGate({
     );
   }
 
-  // Signed in with Google, but email is not in admin_users or is inactive
+  // Signed in with Google, but not an authorized admin — show clean Unauthorized screen (no internal SQL/table disclosure)
   if (user && !profile) {
     return (
       <div className="adm-auth">
-        <div className="adm-auth__card adm-auth__card--wide">
+        <div className="adm-auth__card">
           <div className="adm-auth__head">
             <BrandMark variant="light" compact />
-            <span className="adm-auth__eyebrow">RBAC ACCESS RESTRICTED</span>
+            <span className="adm-auth__eyebrow">ACCESS DENIED</span>
           </div>
           <div className="adm-auth__body">
             <div className="adm-restricted__head">
               <ShieldAlert size={22} className="adm-gold-icon" />
-              <h1 className="adm-auth__title">Google Account Not Authorized</h1>
+              <h1 className="adm-auth__title">Unauthorized</h1>
             </div>
             <p className="adm-auth__sub">
-              Signed in as <strong>{user.email}</strong>, which does not yet have an active role in{' '}
-              <code>public.admin_users</code>.
+              <strong>{user.email}</strong> is not authorized to access this admin console. Please
+              sign in with an authorized administrator account or contact the Super Admin.
             </p>
-            {authError && <p className="adm-err">{authError}</p>}
 
-            <div className="adm-notice">
-              <strong>Authorize this Google account as Super Admin:</strong> Run this in Supabase
-              SQL Editor, then click Re-Check Access:
-              <pre className="adm-code">{`insert into public.admin_users (email, full_name, role)
-values ('${user.email}', '${user.user_metadata?.full_name || 'Super Admin'}', 'super_admin')
-on conflict (email) do update set role = 'super_admin', is_active = true;`}</pre>
-            </div>
-
-            <div className="adm-row-gap">
-              <button
-                type="button"
-                className="adm-btn adm-btn--gold"
-                onClick={() => onRefreshSession?.()}
-              >
-                <RefreshCw size={15} />
-                <span>Re-Check Access</span>
-              </button>
-              <button
-                type="button"
-                className="adm-btn adm-btn--dark"
-                onClick={async () => {
-                  await signOutAdmin();
-                  await onRefreshSession?.();
-                }}
-              >
-                <LogOut size={15} />
-                <span>Switch Google Account</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              className="adm-btn adm-btn--dark adm-btn--full"
+              onClick={async () => {
+                await signOutAdmin();
+                await onRefreshSession?.();
+              }}
+            >
+              <LogOut size={15} />
+              <span>Sign Out &amp; Switch Account</span>
+            </button>
 
             <button type="button" className="adm-auth__back" onClick={onExitAdmin}>
               <ArrowLeft size={14} />
@@ -149,15 +129,14 @@ on conflict (email) do update set role = 'super_admin', is_active = true;`}</pre
 
           {!configured && (
             <div className="adm-notice">
-              <strong>Supabase configuration missing:</strong> Set{' '}
-              <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> in
-              Vercel Environment Variables or <code>.env.local</code>.
+              Admin authentication service is currently unavailable. Please contact the system
+              administrator.
             </div>
           )}
 
-          {(serverError || authError) && (
+          {serverError && (
             <p className="adm-err" style={{ marginBottom: 14 }}>
-              {serverError || authError}
+              {serverError}
             </p>
           )}
 
