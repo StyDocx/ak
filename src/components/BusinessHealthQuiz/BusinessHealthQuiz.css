@@ -354,7 +354,7 @@
 .bhq-option--selected {
   border-color: var(--color-gold);
   background: var(--color-obsidian);
-  color: var(--color-white);
+  color: var(--color-gold);
 }
 
 .bhq-option__letter {

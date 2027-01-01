@@ -63,7 +63,7 @@ export const siteContent = {
 
   about: {
     eyebrow: 'ABOUT THE FOUNDER',
-    buttonLabel: 'About Ajith Kumar',
+    buttonLabel: 'Business Expansion Expert',
     headlinePrefix: 'Great businesses begin with ',
     headlineAccent: 'great thinking.',
     credentials: 'Ajith Kumar · B.Pharm, MBA · CEO & Founder — Orange Surgicals',

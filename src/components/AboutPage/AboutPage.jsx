@@ -96,7 +96,7 @@ export default function AboutPage({ onBackHome, onOpenEnquiry, onOpenEventModal 
                 <button
                   type="button"
                   className="about-hero__cta-primary"
-                  onClick={() => onOpenEnquiry?.('Book a Call — About Ajith Kumar')}
+                  onClick={() => onOpenEnquiry?.('Book a Call — Business Expansion Expert')}
                 >
                   <span>Book a Call With Ajith Kumar</span>
                   <ArrowRight size={15} strokeWidth={2.2} />
