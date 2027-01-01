@@ -22,6 +22,10 @@ export default function Header({ currentPage, onNavigate, onOpenEnquiry }) {
       setActiveHref('#about');
       return;
     }
+    if (currentPage === 'quiz') {
+      setActiveHref('#quiz');
+      return;
+    }
 
     const ids = siteContent.navigation.map((n) => n.href.slice(1));
     const els = ids.map((id) => document.getElementById(id)).filter(Boolean);
@@ -55,6 +59,12 @@ export default function Header({ currentPage, onNavigate, onOpenEnquiry }) {
     if (href === '#about') {
       onNavigate?.('about');
       setActiveHref('#about');
+      return;
+    }
+
+    if (href === '#quiz') {
+      onNavigate?.('quiz');
+      setActiveHref('#quiz');
       return;
     }
 

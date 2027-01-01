@@ -14,11 +14,14 @@ export const siteContent = {
     copyright: '© 2026 AK — THE GAMECHANGER. All Rights Reserved.',
     logoDark: '/images/ak-logo.png',
     logoLight: '/images/ak-logo-light.png',
+    whatsappUrl: 'https://wa.me/919342908343',
+    whatsappNumber: '919342908343',
     youtubeChannelUrl: 'https://www.youtube.com/results?search_query=AK+The+Game+Changer+Ajith+Kumar',
   },
 
   navigation: [
     { label: 'About', href: '#about' },
+    { label: 'Health Quiz', href: '#quiz' },
     { label: 'Programmes', href: '#programmes' },
     { label: 'Success Stories', href: '#success-stories' },
     { label: 'Contact', href: '#contact' },

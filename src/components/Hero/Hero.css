@@ -11,7 +11,7 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  border-bottom: 1px solid rgba(197, 161, 91, 0.3);
+  border-bottom: 1px solid rgba(212, 164, 56, 0.3);
 }
 
 /* Full-Bleed Animated Poster Background Layer */
@@ -168,7 +168,7 @@
   height: 46px;
   border-radius: 50%;
   background-color: rgba(17, 17, 17, 0.42);
-  border: 1px solid rgba(197, 161, 91, 0.4);
+  border: 1px solid rgba(212, 164, 56, 0.4);
   color: var(--color-white);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
@@ -219,7 +219,7 @@
   font-size: 0.94rem;
   font-weight: 800;
   letter-spacing: 0.01em;
-  box-shadow: 0 10px 28px rgba(197, 161, 91, 0.3);
+  box-shadow: 0 10px 28px rgba(212, 164, 56, 0.3);
   transition:
     transform var(--t-fast) var(--ease-luxury),
     filter var(--t-fast) var(--ease-luxury);
@@ -283,7 +283,7 @@
 }
 
 .hero__dot:hover {
-  background-color: rgba(197, 161, 91, 0.78);
+  background-color: rgba(212, 164, 56, 0.78);
 }
 
 .hero__dot--active {

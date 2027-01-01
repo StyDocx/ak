@@ -88,7 +88,7 @@ function printBookingSlip(booking) {
           table { width: 100%; border-collapse: collapse; margin-top: 12px; }
           td { padding: 10px 0; border-bottom: 1px solid #e5e5e5; font-size: 14px; }
           td:first-child { color: #666; width: 38%; font-weight: 600; }
-          .badge { display: inline-block; padding: 4px 10px; background: #111; color: #C5A15B; font-weight: 700; font-size: 12px; }
+          .badge { display: inline-block; padding: 4px 10px; background: #111; color: #D4A438; font-weight: 700; font-size: 12px; }
         </style>
       </head>
       <body>
@@ -174,7 +174,7 @@ export default function BookingsView({
       email: '',
       businessName: '',
       businessType: siteContent.enquiryForm.businessTypes[0],
-      businessArea: siteContent.enquiryForm.businessAreas[0],
+      businessArea: '',
       monthlyTurnover: siteContent.enquiryForm.monthlyTurnovers[1],
       serviceBooked: 'Chennai Live Event — 26 Jan 2027',
       bookingDate: '2027-01-26',
@@ -826,13 +826,12 @@ export default function BookingsView({
                   </div>
                   <div className="adm-field">
                     <label className="adm-label">Business Area</label>
-                    <select className="adm-input" {...manualForm.register('businessArea')}>
-                      {siteContent.enquiryForm.businessAreas.map((a) => (
-                        <option key={a} value={a}>
-                          {a}
-                        </option>
-                      ))}
-                    </select>
+                    <input
+                      type="text"
+                      className="adm-input"
+                      placeholder="City / Location"
+                      {...manualForm.register('businessArea')}
+                    />
                   </div>
                 </div>
 

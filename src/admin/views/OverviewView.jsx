@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 
 const STATUS_COLORS = {
-  Pending: '#C5A15B',
+  Pending: '#D4A438',
   Confirmed: '#111111',
   Completed: '#2E7D32',
   Cancelled: '#7A7A7A',
@@ -233,8 +233,8 @@ export default function OverviewView({
               <AreaChart data={stats.trendData} margin={{ top: 8, right: 12, left: -20, bottom: 0 }}>
                 <defs>
                   <linearGradient id="akGoldFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#C5A15B" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#C5A15B" stopOpacity={0.02} />
+                    <stop offset="5%" stopColor="#D4A438" stopOpacity={0.35} />
+                    <stop offset="95%" stopColor="#D4A438" stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(128,128,128,0.16)" />
@@ -244,7 +244,7 @@ export default function OverviewView({
                 <Area
                   type="monotone"
                   dataKey="bookings"
-                  stroke="#C5A15B"
+                  stroke="#D4A438"
                   strokeWidth={2.2}
                   fill="url(#akGoldFill)"
                 />

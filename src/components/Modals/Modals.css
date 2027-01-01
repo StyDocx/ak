@@ -22,7 +22,7 @@
   border-radius: 10px;
   overflow: hidden;
   box-shadow: 0 28px 70px rgba(0, 0, 0, 0.42);
-  border: 1px solid rgba(197, 161, 91, 0.35);
+  border: 1px solid rgba(212, 164, 56, 0.35);
 }
 
 .modal-card--enquiry {
@@ -66,7 +66,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 1.25rem;
-  border-bottom: 1px solid rgba(197, 161, 91, 0.25);
+  border-bottom: 1px solid rgba(212, 164, 56, 0.25);
 }
 
 .modal-card__eyebrow {
@@ -188,7 +188,7 @@
 .enquiry-input:focus {
   outline: none;
   border-color: var(--color-gold);
-  box-shadow: 0 0 0 3px rgba(197, 161, 91, 0.18);
+  box-shadow: 0 0 0 3px rgba(212, 164, 56, 0.18);
 }
 
 .enquiry-input--err {

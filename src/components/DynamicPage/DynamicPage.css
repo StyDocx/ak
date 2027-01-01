@@ -1,5 +1,6 @@
 .dyn-page {
   min-height: 70vh;
+  padding-top: var(--header-h, 80px);
   background: var(--ivory, #f7f4ed);
   color: var(--obsidian, #111111);
 }
@@ -31,8 +32,8 @@
 }
 
 .dyn-page__back:hover {
-  border-color: var(--gold, #c5a15b);
-  color: var(--gold, #c5a15b);
+  border-color: var(--gold, #d4a438);
+  color: var(--gold, #d4a438);
 }
 
 .dyn-page__eyebrow {
@@ -40,7 +41,7 @@
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.14em;
-  color: var(--gold, #c5a15b);
+  color: var(--gold, #d4a438);
   margin-bottom: 10px;
 }
 
@@ -136,7 +137,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: var(--gold, #c5a15b);
+  background: var(--gold, #d4a438);
   color: #111111;
   border: none;
   border-radius: 10px;

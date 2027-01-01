@@ -1,0 +1,154 @@
+/* ==========================================================================
+   HOMEPAGE BUSINESS HEALTH QUIZ BANNER
+   Obsidian Editorial Card with Champagne Gold Diagnostic CTA
+   ========================================================================== */
+
+.bh-banner {
+  background-color: var(--color-ivory);
+  padding-block: clamp(3rem, 5.5vw, 4.75rem);
+}
+
+.bh-banner__card {
+  background: var(--color-obsidian);
+  color: var(--color-white);
+  border: 1px solid rgba(212, 164, 56, 0.3);
+  border-radius: 16px;
+  padding: clamp(2rem, 4.5vw, 3.25rem);
+  display: grid;
+  grid-template-columns: 1.35fr 0.65fr;
+  gap: clamp(1.75rem, 4vw, 3.25rem);
+  align-items: center;
+  box-shadow: 0 22px 54px rgba(17, 17, 17, 0.14);
+}
+
+.bh-banner__eyebrow-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.bh-banner__gold-line {
+  width: 30px;
+  height: 1.5px;
+  background: var(--color-gold);
+}
+
+.bh-banner__eyebrow {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--color-gold);
+}
+
+.bh-banner__heading {
+  margin: 0 0 0.85rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 3vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+  color: var(--color-white);
+}
+
+.bh-banner__accent {
+  color: var(--color-gold);
+}
+
+.bh-banner__sub {
+  margin: 0 0 1.4rem;
+  font-size: 0.96rem;
+  line-height: 1.62;
+  color: var(--ink-light-secondary);
+  max-width: 620px;
+}
+
+.bh-banner__pillars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.bh-banner__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.78rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(212, 164, 56, 0.28);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-ivory);
+}
+
+.bh-banner__pill svg {
+  color: var(--color-gold);
+}
+
+.bh-banner__action-col {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.9rem;
+  padding: 1.5rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.bh-banner__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-ivory);
+}
+
+.bh-banner__meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.bh-banner__meta svg {
+  color: var(--color-gold);
+}
+
+.bh-banner__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 1.05rem 1.45rem;
+  border-radius: 8px;
+  border: none;
+  background: var(--color-gold);
+  color: var(--color-obsidian);
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: var(--shadow-gold);
+  transition: transform var(--t-fast) var(--ease-luxury), filter var(--t-fast);
+}
+
+.bh-banner__cta:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+
+.bh-banner__note {
+  font-size: 0.75rem;
+  text-align: center;
+  color: var(--ink-light-muted);
+}
+
+@media (max-width: 900px) {
+  .bh-banner__card {
+    grid-template-columns: 1fr;
+  }
+}

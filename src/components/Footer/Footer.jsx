@@ -21,6 +21,10 @@ export default function Footer({ generalSettings, publishedPages = [], onNavigat
       onNavigate?.('about');
       return;
     }
+    if (href === '#quiz') {
+      onNavigate?.('quiz');
+      return;
+    }
     onNavigate?.('home', href.slice(1));
   };
 
@@ -62,6 +66,16 @@ export default function Footer({ generalSettings, publishedPages = [], onNavigat
                   </a>
                 </li>
               ))}
+              <li>
+                <a
+                  href={brand.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="editorial-footer__link"
+                >
+                  WhatsApp
+                </a>
+              </li>
               {publishedPages.slice(0, 4).map((page) => (
                 <li key={page.id}>
                   <a

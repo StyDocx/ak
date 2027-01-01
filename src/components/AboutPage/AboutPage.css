@@ -113,7 +113,7 @@
   font-family: var(--font-display);
   font-size: 0.9rem;
   font-weight: 700;
-  box-shadow: 0 10px 24px rgba(197, 161, 91, 0.28);
+  box-shadow: 0 10px 24px rgba(212, 164, 56, 0.28);
   transition: transform var(--t-fast), filter var(--t-fast);
 }
 

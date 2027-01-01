@@ -10,7 +10,7 @@
   z-index: 120;
   height: 78px;
   background-color: var(--color-obsidian);
-  border-bottom: 1px solid rgba(197, 161, 91, 0.22);
+  border-bottom: 1px solid rgba(212, 164, 56, 0.22);
   transition:
     height var(--t-base) var(--ease-luxury),
     box-shadow var(--t-base) var(--ease-luxury);

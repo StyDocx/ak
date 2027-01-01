@@ -15,7 +15,7 @@ import {
 } from 'recharts';
 
 const STATUS_COLORS = {
-  Pending: '#C5A15B',
+  Pending: '#D4A438',
   Confirmed: '#111111',
   Completed: '#2E7D32',
   Cancelled: '#7A7A7A',
@@ -194,7 +194,7 @@ export default function AnalyticsView({ bookings, customers }) {
                 <Bar
                   dataKey="confirmed"
                   name="Confirmed / Done"
-                  fill="#C5A15B"
+                  fill="#D4A438"
                   radius={[4, 4, 0, 0]}
                 />
               </BarChart>
@@ -217,8 +217,8 @@ export default function AnalyticsView({ bookings, customers }) {
               >
                 <defs>
                   <linearGradient id="akAnalyticsGold" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#C5A15B" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#C5A15B" stopOpacity={0.02} />
+                    <stop offset="5%" stopColor="#D4A438" stopOpacity={0.35} />
+                    <stop offset="95%" stopColor="#D4A438" stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(128,128,128,0.16)" />
@@ -229,7 +229,7 @@ export default function AnalyticsView({ bookings, customers }) {
                   type="monotone"
                   dataKey="bookings"
                   name="Bookings"
-                  stroke="#C5A15B"
+                  stroke="#D4A438"
                   strokeWidth={2.2}
                   fill="url(#akAnalyticsGold)"
                 />
@@ -316,7 +316,7 @@ export default function AnalyticsView({ bookings, customers }) {
                   <XAxis dataKey="month" tick={{ fontSize: 11 }} />
                   <YAxis tick={{ fontSize: 11 }} />
                   <Tooltip formatter={(val) => formatINR(val)} />
-                  <Bar dataKey="revenue" name="Paid Revenue" fill="#C5A15B" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="revenue" name="Paid Revenue" fill="#D4A438" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

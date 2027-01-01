@@ -13,11 +13,14 @@ import Testimonials from './components/Testimonials/Testimonials';
 import FinalCta from './components/FinalCta/FinalCta';
 import Footer from './components/Footer/Footer';
 import AboutPage from './components/AboutPage/AboutPage';
+import BusinessHealthBanner from './components/BusinessHealthBanner/BusinessHealthBanner';
+import BusinessHealthQuiz from './components/BusinessHealthQuiz/BusinessHealthQuiz';
 import DynamicPage from './components/DynamicPage/DynamicPage';
 const AdminApp = lazy(() => import('./admin/AdminApp'));
 import EnquiryModal from './components/Modals/EnquiryModal';
 import EventModal from './components/Modals/EventModal';
 import VideoModal from './components/Modals/VideoModal';
+import WhatsAppFloat from './components/WhatsAppFloat/WhatsAppFloat';
 import BrandMark from './components/BrandMark/BrandMark';
 import { siteContent } from './config/siteContent';
 import { supabase } from './lib/supabase';
@@ -35,6 +38,7 @@ function getRouteFromPath() {
   if (typeof window === 'undefined') return { page: 'home', slug: '' };
   const path = window.location.pathname.replace(/\/+$/, '');
   if (path === '/about') return { page: 'about', slug: '' };
+  if (path === '/quiz') return { page: 'quiz', slug: '' };
   if (path === '/admin') return { page: 'admin', slug: '' };
   if (path.startsWith('/p/')) {
     return { page: 'page', slug: path.slice(3) };
@@ -159,6 +163,8 @@ export default function App() {
       const targetPath =
         page === 'about'
           ? '/about'
+          : page === 'quiz'
+          ? '/quiz'
           : page === 'admin'
           ? '/admin'
           : page === 'page' && param
@@ -169,7 +175,7 @@ export default function App() {
         window.history.pushState({}, '', targetPath);
       }
 
-      if (page === 'about' || page === 'admin' || page === 'page') {
+      if (page === 'about' || page === 'quiz' || page === 'admin' || page === 'page') {
         setRoute({ page, slug: page === 'page' ? param || '' : '' });
         window.scrollTo({ top: 0, behavior: 'instant' });
         return;
@@ -195,6 +201,8 @@ export default function App() {
     (url) => {
       if (url === '/about') {
         navigate('about');
+      } else if (url === '/quiz') {
+        navigate('quiz');
       } else if (url === '/admin') {
         navigate('admin');
       } else if (url.startsWith('/p/')) {
@@ -329,6 +337,11 @@ export default function App() {
               onOpenEnquiry={openEnquiry}
               onOpenEventModal={() => setEventOpen(true)}
             />
+          ) : currentPage === 'quiz' ? (
+            <BusinessHealthQuiz
+              onBackHome={() => navigate('home')}
+              onOpenEnquiry={openEnquiry}
+            />
           ) : currentPage === 'page' ? (
             <DynamicPage
               slug={route.slug}
@@ -366,6 +379,9 @@ export default function App() {
                   }}
                 />
               )}
+
+              {/* 03B — 15-QUESTION BUSINESS HEALTH QUIZ DIAGNOSTIC */}
+              <BusinessHealthBanner onOpenQuiz={() => navigate('quiz')} />
 
               {/* 04 — BOOK YOUR 1:1 BUSINESS CONSULTATION */}
               {isPublished('consultation_banner') && (
@@ -418,6 +434,8 @@ export default function App() {
           onNext={handleNextTestimonial}
           counterText={counterText}
         />
+
+        <WhatsAppFloat />
       </div>
     </MotionConfig>
   );

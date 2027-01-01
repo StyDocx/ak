@@ -5,7 +5,7 @@
   right: 0;
   height: 2.5px;
   z-index: 160;
-  background: linear-gradient(90deg, rgba(197, 161, 91, 0.55) 0%, var(--color-gold) 100%);
+  background: linear-gradient(90deg, rgba(212, 164, 56, 0.55) 0%, var(--color-gold) 100%);
   transform-origin: 0% 50%;
   pointer-events: none;
   will-change: transform;

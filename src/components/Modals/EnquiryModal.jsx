@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle2, Copy, X } from 'lucide-react';
+import { CheckCircle2, Copy, MessageCircle, X } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { siteContent } from '../../config/siteContent';
 import { submitPublicBooking } from '../../admin/api';
@@ -34,8 +34,8 @@ function validateForm(values) {
   if (!values.businessType) {
     errs.businessType = 'Please select type of business.';
   }
-  if (!values.businessArea) {
-    errs.businessArea = 'Please select your business area.';
+  if (!values.businessArea.trim()) {
+    errs.businessArea = 'Please enter your business area.';
   }
   if (!values.monthlyTurnover) {
     errs.monthlyTurnover = 'Please select monthly turnover.';
@@ -98,7 +98,7 @@ export default function EnquiryModal({ open, context, onClose }) {
       `Email: ${values.email.trim()}`,
       `Business Name: ${values.businessName.trim()}`,
       `Type of Business: ${values.businessType}`,
-      `Business Area: ${values.businessArea}`,
+      `Business Area: ${values.businessArea.trim()}`,
       `Monthly Turnover: ${values.monthlyTurnover}`,
     ].join('\n');
 
@@ -224,12 +224,23 @@ export default function EnquiryModal({ open, context, onClose }) {
                   </p>
 
                   <div className="enquiry-success__actions">
-                    <button type="button" className="modal-gold-btn" onClick={handleResetAndClose}>
-                      Done
-                    </button>
+                    <a
+                      href={`${brand.whatsappUrl}?text=${encodeURIComponent(
+                        `${formatLeadSummary()}${bookingId ? `\nBooking Ref: ${bookingId}` : ''}`
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="modal-gold-btn"
+                    >
+                      <MessageCircle size={15} strokeWidth={2.2} />
+                      <span>Continue on WhatsApp</span>
+                    </a>
                     <button type="button" className="modal-copy-btn" onClick={handleCopy}>
                       <Copy size={14} strokeWidth={2} />
                       <span>{copied ? 'Details Copied' : 'Copy Enquiry Summary'}</span>
+                    </button>
+                    <button type="button" className="modal-copy-btn" onClick={handleResetAndClose}>
+                      Done
                     </button>
                   </div>
                 </div>
@@ -316,22 +327,16 @@ export default function EnquiryModal({ open, context, onClose }) {
                   </div>
 
                   <div className="enquiry-field">
-                    <select
+                    <input
+                      type="text"
                       name="businessArea"
                       value={values.businessArea}
                       onChange={handleChange}
-                      className={`enquiry-input enquiry-select ${
-                        !values.businessArea ? 'enquiry-select--placeholder' : ''
-                      } ${errors.businessArea ? 'enquiry-input--err' : ''}`}
+                      placeholder="Business Area (City / Location)"
+                      autoComplete="address-level2"
+                      className={`enquiry-input ${errors.businessArea ? 'enquiry-input--err' : ''}`}
                       aria-label="Business Area"
-                    >
-                      <option value="">Business Area</option>
-                      {enquiryForm.businessAreas.map((opt) => (
-                        <option key={opt} value={opt}>
-                          {opt}
-                        </option>
-                      ))}
-                    </select>
+                    />
                     {errors.businessArea && (
                       <span className="enquiry-err">{errors.businessArea}</span>
                     )}

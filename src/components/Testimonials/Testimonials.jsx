@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Play, Volume2 } from 'lucide-react';
+import { ArrowUpRight, CheckCheck, ChevronLeft, ChevronRight, Play, Volume2 } from 'lucide-react';
 import { siteContent } from '../../config/siteContent';
 import './Testimonials.css';
 
@@ -88,6 +88,36 @@ function ReelCard({ story, realIndex, onPlay, onHoverChange, shouldBlockClick })
         </div>
       </div>
     </button>
+  );
+}
+
+const WA_TIMESTAMPS = ['9:42 AM', '11:15 AM', '2:08 PM', '6:34 PM', '8:19 PM', '9:05 PM'];
+
+function WhatsAppBubble({ quote, time, variant = 'incoming' }) {
+  return (
+    <article
+      className={`wa-bubble ${
+        variant === 'outgoing' ? 'wa-bubble--outgoing' : 'wa-bubble--incoming'
+      }`}
+    >
+      <div className="wa-bubble__header">
+        <span className="wa-bubble__avatar" aria-hidden="true">
+          {quote.initials}
+        </span>
+        <div className="wa-bubble__sender">
+          <strong className="wa-bubble__name">{quote.author}</strong>
+          <span className="wa-bubble__role">{quote.role}</span>
+        </div>
+      </div>
+
+      <h3 className="wa-bubble__title">{quote.title}</h3>
+      <p className="wa-bubble__text">{quote.text}</p>
+
+      <div className="wa-bubble__meta">
+        <span className="wa-bubble__time">{time}</span>
+        <CheckCheck size={14} strokeWidth={2.2} className="wa-bubble__ticks" aria-hidden="true" />
+      </div>
+    </article>
   );
 }
 
@@ -369,48 +399,68 @@ export default function Testimonials({ onOpenTestimonial }) {
           ))}
         </div>
 
-        {/* Written Founder Testimonials Grid */}
+        {/* WhatsApp-Style Moving Chat Reflections (Row 1: Left→Right, Row 2: Right→Left) */}
         <div className="stories-written">
-          <div className="stories-written__head">
-            <span className="thin-gold-line" aria-hidden="true" />
-            <span className="eyebrow eyebrow--gold">FOUNDER REFLECTIONS</span>
+          <div className="stories-written__bar">
+            <div className="stories-written__head">
+              <span className="thin-gold-line" aria-hidden="true" />
+              <span className="eyebrow eyebrow--gold">FOUNDER REFLECTIONS · COMMUNITY CHAT</span>
+            </div>
+            <a
+              href={siteContent.brand.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="wa-join-link"
+            >
+              <span>Message us on WhatsApp</span>
+              <ArrowUpRight size={14} strokeWidth={2.2} />
+            </a>
           </div>
 
-          <div className="stories-quotes">
-            {successStories.quotes.map((quote, idx) => (
-              <motion.blockquote
-                key={quote.id}
-                className="stories-quote-card"
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{
-                  duration: 0.5,
-                  delay: (idx % 3) * 0.06,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-              >
-                <div className="stories-quote-card__top">
-                  <span className="stories-quote-card__num">{quote.number}</span>
-                  <span className="stories-quote-card__mark" aria-hidden="true">
-                    &ldquo;
-                  </span>
-                </div>
-
-                <h3 className="stories-quote-card__title">{quote.title}</h3>
-                <p className="stories-quote-card__text">&ldquo;{quote.text}&rdquo;</p>
-
-                <footer className="stories-quote-card__footer">
-                  <span className="stories-quote-card__avatar" aria-hidden="true">
-                    {quote.initials}
-                  </span>
-                  <div className="stories-quote-card__byline">
-                    <strong className="stories-quote-card__author">{quote.author}</strong>
-                    <span className="stories-quote-card__role">{quote.role}</span>
+          <div className="wa-marquee" aria-label="Founder testimonials chat feed">
+            {/* Row 1: Moving Left to Right */}
+            <div className="wa-marquee__row">
+              <div className="wa-marquee__track wa-marquee__track--ltr">
+                {[0, 1].map((dup) => (
+                  <div
+                    key={`ltr-${dup}`}
+                    className="wa-marquee__group"
+                    aria-hidden={dup === 1}
+                  >
+                    {successStories.quotes.slice(0, 3).map((quote, idx) => (
+                      <WhatsAppBubble
+                        key={`r1-${dup}-${quote.id}`}
+                        quote={quote}
+                        time={WA_TIMESTAMPS[idx]}
+                        variant="incoming"
+                      />
+                    ))}
                   </div>
-                </footer>
-              </motion.blockquote>
-            ))}
+                ))}
+              </div>
+            </div>
+
+            {/* Row 2: Moving Right to Left */}
+            <div className="wa-marquee__row">
+              <div className="wa-marquee__track wa-marquee__track--rtl">
+                {[0, 1].map((dup) => (
+                  <div
+                    key={`rtl-${dup}`}
+                    className="wa-marquee__group"
+                    aria-hidden={dup === 1}
+                  >
+                    {successStories.quotes.slice(3, 6).map((quote, idx) => (
+                      <WhatsAppBubble
+                        key={`r2-${dup}-${quote.id}`}
+                        quote={quote}
+                        time={WA_TIMESTAMPS[idx + 3]}
+                        variant="outgoing"
+                      />
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </div>

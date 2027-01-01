@@ -5,7 +5,7 @@
 
 .final-cta {
   background-color: var(--color-obsidian);
-  border-top: 1px solid rgba(197, 161, 91, 0.26);
+  border-top: 1px solid rgba(212, 164, 56, 0.26);
   border-bottom: 1px solid var(--rule-light);
   padding-block: clamp(2.6rem, 4.8vw, 3.75rem);
 }
@@ -45,7 +45,7 @@
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  box-shadow: 0 10px 26px rgba(197, 161, 91, 0.25);
+  box-shadow: 0 10px 26px rgba(212, 164, 56, 0.25);
   transition:
     transform var(--t-fast) var(--ease-luxury),
     filter var(--t-fast) var(--ease-luxury),
@@ -55,7 +55,7 @@
 .final-cta__btn:hover {
   transform: translateY(-2px);
   filter: brightness(1.07);
-  box-shadow: 0 14px 32px rgba(197, 161, 91, 0.36);
+  box-shadow: 0 14px 32px rgba(212, 164, 56, 0.36);
 }
 
 @media (max-width: 780px) {

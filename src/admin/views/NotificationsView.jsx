@@ -128,7 +128,7 @@ export default function NotificationsView({
             >
               <div className="adm-notif-item__dot">
                 {!n.is_read ? (
-                  <Circle size={9} fill="#C5A15B" stroke="#C5A15B" />
+                  <Circle size={9} fill="#D4A438" stroke="#D4A438" />
                 ) : (
                   <Circle size={9} stroke="currentColor" opacity={0.25} />
                 )}
